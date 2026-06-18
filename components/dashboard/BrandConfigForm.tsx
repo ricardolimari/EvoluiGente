@@ -1,0 +1,212 @@
+'use client'
+
+import { useState } from 'react'
+import { useRouter } from 'next/navigation'
+import { createClient } from '@/lib/supabase/client'
+
+type BrandInitial = {
+  platform_name: string
+  logo_url: string | null
+  primary_color: string
+  secondary_color: string
+}
+
+export function BrandConfigForm({
+  companyId,
+  initial,
+}: {
+  companyId: string
+  initial: BrandInitial
+}) {
+  const router = useRouter()
+  const [platformName, setPlatformName] = useState(initial.platform_name)
+  const [primary, setPrimary] = useState(initial.primary_color)
+  const [secondary, setSecondary] = useState(initial.secondary_color)
+  const [logoUrl, setLogoUrl] = useState<string | null>(initial.logo_url)
+  const [logoFile, setLogoFile] = useState<File | null>(null)
+  const [logoPreview, setLogoPreview] = useState<string | null>(initial.logo_url)
+  const [loading, setLoading] = useState(false)
+  const [message, setMessage] = useState<{ type: 'ok' | 'err'; text: string } | null>(null)
+
+  function handleLogoChange(file: File | null) {
+    setLogoFile(file)
+    setLogoPreview(file ? URL.createObjectURL(file) : logoUrl)
+  }
+
+  async function handleSave(e: React.FormEvent) {
+    e.preventDefault()
+    setLoading(true)
+    setMessage(null)
+
+    const supabase = createClient()
+    let finalLogoUrl = logoUrl
+
+    // 1) Upload do logo, se houver um novo arquivo
+    if (logoFile) {
+      const safeName = logoFile.name.replace(/[^a-zA-Z0-9.\-_]/g, '_')
+      const path = `${companyId}/${crypto.randomUUID()}-${safeName}`
+      const { error: upErr } = await supabase.storage
+        .from('logos')
+        .upload(path, logoFile, { contentType: logoFile.type, upsert: true })
+
+      if (upErr) {
+        setMessage({ type: 'err', text: `Erro no upload do logo: ${upErr.message}` })
+        setLoading(false)
+        return
+      }
+      const { data: pub } = supabase.storage.from('logos').getPublicUrl(path)
+      finalLogoUrl = pub.publicUrl
+    }
+
+    // 2) Upsert da configuração de marca
+    const { error } = await supabase.from('brand_configs').upsert(
+      {
+        company_id: companyId,
+        platform_name: platformName.trim() || 'Minha Plataforma',
+        logo_url: finalLogoUrl,
+        primary_color: primary,
+        secondary_color: secondary,
+      },
+      { onConflict: 'company_id' }
+    )
+
+    if (error) {
+      setMessage({ type: 'err', text: 'Erro ao salvar. Tente novamente.' })
+      setLoading(false)
+      return
+    }
+
+    setLogoUrl(finalLogoUrl)
+    setLogoFile(null)
+    setMessage({ type: 'ok', text: 'Configurações salvas! As mudanças aparecem ao recarregar.' })
+    setLoading(false)
+    router.refresh()
+  }
+
+  return (
+    <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      {/* Formulário */}
+      <form onSubmit={handleSave} className="bg-white rounded-xl border border-gray-100 p-6 space-y-5">
+        <div>
+          <label className="block text-sm font-medium text-gray-700 mb-1">Nome da plataforma</label>
+          <input
+            type="text"
+            value={platformName}
+            onChange={(e) => setPlatformName(e.target.value)}
+            className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+          />
+        </div>
+
+        <div>
+          <label className="block text-sm font-medium text-gray-700 mb-1">Logo</label>
+          <input
+            type="file"
+            accept="image/*"
+            onChange={(e) => handleLogoChange(e.target.files?.[0] ?? null)}
+            className="w-full text-sm text-gray-600 file:mr-3 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-medium file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100"
+          />
+          <p className="text-xs text-gray-400 mt-1">PNG ou JPG, fundo transparente de preferência.</p>
+        </div>
+
+        <div className="flex gap-4">
+          <div className="flex-1">
+            <label className="block text-sm font-medium text-gray-700 mb-1">Cor primária</label>
+            <div className="flex items-center gap-2">
+              <input
+                type="color"
+                value={primary}
+                onChange={(e) => setPrimary(e.target.value)}
+                className="h-9 w-12 rounded border border-gray-300 cursor-pointer"
+              />
+              <input
+                type="text"
+                value={primary}
+                onChange={(e) => setPrimary(e.target.value)}
+                className="flex-1 border border-gray-300 rounded-lg px-3 py-2 text-sm uppercase focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              />
+            </div>
+          </div>
+          <div className="flex-1">
+            <label className="block text-sm font-medium text-gray-700 mb-1">Cor secundária</label>
+            <div className="flex items-center gap-2">
+              <input
+                type="color"
+                value={secondary}
+                onChange={(e) => setSecondary(e.target.value)}
+                className="h-9 w-12 rounded border border-gray-300 cursor-pointer"
+              />
+              <input
+                type="text"
+                value={secondary}
+                onChange={(e) => setSecondary(e.target.value)}
+                className="flex-1 border border-gray-300 rounded-lg px-3 py-2 text-sm uppercase focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              />
+            </div>
+          </div>
+        </div>
+
+        {message && (
+          <div
+            className={`text-sm rounded-lg px-3 py-2 ${
+              message.type === 'ok'
+                ? 'bg-green-50 border border-green-200 text-green-700'
+                : 'bg-red-50 border border-red-200 text-red-700'
+            }`}
+          >
+            {message.text}
+          </div>
+        )}
+
+        <button
+          type="submit"
+          disabled={loading}
+          className="text-white text-sm font-medium px-4 py-2 rounded-lg transition-opacity hover:opacity-90 disabled:opacity-50"
+          style={{ backgroundColor: primary }}
+        >
+          {loading ? 'Salvando...' : 'Salvar configurações'}
+        </button>
+      </form>
+
+      {/* Preview em tempo real */}
+      <div>
+        <p className="text-sm font-medium text-gray-700 mb-2">Pré-visualização</p>
+        <div className="rounded-xl border border-gray-200 overflow-hidden">
+          {/* Header simulado */}
+          <div className="h-14 px-4 flex items-center gap-3 border-b border-gray-100 bg-white">
+            {logoPreview ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={logoPreview} alt="logo" className="h-8 w-auto object-contain" />
+            ) : (
+              <span className="font-bold" style={{ color: primary }}>
+                {platformName || 'Minha Plataforma'}
+              </span>
+            )}
+          </div>
+          {/* Corpo simulado */}
+          <div className="p-5 bg-gray-50 space-y-3">
+            <div className="bg-white rounded-lg border border-gray-100 p-4">
+              <p className="text-sm font-medium text-gray-900">Trilha de exemplo</p>
+              <div className="mt-3 h-2 bg-gray-100 rounded-full overflow-hidden">
+                <div className="h-full rounded-full" style={{ width: '60%', backgroundColor: primary }} />
+              </div>
+            </div>
+            <button
+              className="text-white text-sm font-medium px-4 py-2 rounded-lg w-full"
+              style={{ backgroundColor: primary }}
+              type="button"
+            >
+              Botão primário
+            </button>
+            <button
+              className="text-white text-sm font-medium px-4 py-2 rounded-lg w-full"
+              style={{ backgroundColor: secondary }}
+              type="button"
+            >
+              Botão secundário
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  )
+}

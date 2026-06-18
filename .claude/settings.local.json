@@ -1,0 +1,22 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(npm --version)",
+      "Bash(npm run *)",
+      "Bash(npm install*)",
+      "Bash(npm i *)",
+      "Bash(npm ci)",
+      "Bash(npx *)",
+      "Bash(node *)",
+      "PowerShell(npm run *)",
+      "PowerShell(npm install*)",
+      "PowerShell(npx *)",
+      "PowerShell(node *)",
+      "Write",
+      "Edit",
+      "Read",
+      "Glob",
+      "Grep"
+    ]
+  }
+}
