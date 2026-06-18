@@ -25,11 +25,12 @@ export function CreatePillButton({
   const [title, setTitle] = useState('')
   const [content, setContent] = useState('')
   const [file, setFile] = useState<File | null>(null)
+  const [durationMin, setDurationMin] = useState('')
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
   function reset() {
-    setType('text'); setTitle(''); setContent(''); setFile(null); setError(null)
+    setType('text'); setTitle(''); setContent(''); setFile(null); setDurationMin(''); setError(null)
   }
 
   async function handleCreate(e: React.FormEvent) {
@@ -76,9 +77,10 @@ export function CreatePillButton({
       const { error: insertError } = await supabase.from('pills').insert({
         module_id: moduleId,
         title: title.trim(),
-        type, // 'video' ou 'pdf'
+        type,
         content_url: path,
         order_index: nextIndex,
+        ...(type === 'video' && durationMin ? { duration_sec: Math.round(parseFloat(durationMin) * 60) } : {}),
       })
 
       if (insertError) {
@@ -213,6 +215,24 @@ export function CreatePillButton({
                       ? 'Formatos: MP4, WebM. O colaborador conclui ao assistir 80%.'
                       : 'Formato: PDF. O colaborador conclui após visualizar e confirmar.'}
                   </p>
+                </div>
+              )}
+
+              {type === 'video' && (
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">
+                    Duração do vídeo (minutos) <span className="text-gray-400 font-normal">— opcional</span>
+                  </label>
+                  <input
+                    type="number"
+                    min="0.5"
+                    step="0.5"
+                    value={durationMin}
+                    onChange={(e) => setDurationMin(e.target.value)}
+                    placeholder="Ex: 12.5"
+                    className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                  />
+                  <p className="text-xs text-gray-400 mt-1">Usado para calcular a carga horária no certificado.</p>
                 </div>
               )}
 

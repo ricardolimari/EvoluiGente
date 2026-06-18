@@ -44,7 +44,9 @@ export default async function PlayerLayout({
               Certificados
             </Link>
             <span className="text-sm text-gray-400">|</span>
-            <span className="text-sm text-gray-600">{user.full_name}</span>
+            <Link href="/perfil" className="text-sm text-gray-600 hover:text-gray-900">
+              {user.full_name}
+            </Link>
             <LogoutButton />
           </div>
         </div>
