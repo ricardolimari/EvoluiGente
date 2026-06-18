@@ -3,9 +3,11 @@
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
+import { useToast } from '@/components/ui/Toast'
 
 export function DeleteQuestionButton({ questionId }: { questionId: string }) {
   const router = useRouter()
+  const toast = useToast()
   const [loading, setLoading] = useState(false)
 
   async function handleDelete() {
@@ -14,10 +16,11 @@ export function DeleteQuestionButton({ questionId }: { questionId: string }) {
     const supabase = createClient()
     const { error } = await supabase.from('quiz_questions').delete().eq('id', questionId)
     if (error) {
-      alert('Erro ao excluir. Tente novamente.')
+      toast('Erro ao excluir. Tente novamente.', 'error')
       setLoading(false)
       return
     }
+    toast('Pergunta excluída.', 'success')
     setLoading(false)
     router.refresh()
   }

@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
+import { useToast } from '@/components/ui/Toast'
 
 export function DeletePillButton({
   pillId,
@@ -14,6 +15,7 @@ export function DeletePillButton({
   contentUrl: string | null
 }) {
   const router = useRouter()
+  const toast = useToast()
   const [loading, setLoading] = useState(false)
 
   async function handleDelete() {
@@ -30,11 +32,12 @@ export function DeletePillButton({
     const { error } = await supabase.from('pills').delete().eq('id', pillId)
 
     if (error) {
-      alert('Erro ao excluir a pílula. Tente novamente.')
+      toast('Erro ao excluir a pílula. Tente novamente.', 'error')
       setLoading(false)
       return
     }
 
+    toast('Pílula excluída.', 'success')
     setLoading(false)
     router.refresh()
   }
