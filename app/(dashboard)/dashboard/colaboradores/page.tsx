@@ -2,13 +2,13 @@ import { createClient } from '@/lib/supabase/server'
 import { getCurrentUser } from '@/lib/auth'
 import { InviteCollaboratorButton } from '@/components/dashboard/InviteCollaboratorButton'
 import { AssignTrailButton } from '@/components/dashboard/AssignTrailButton'
+import { DeleteCollaboratorButton } from '@/components/dashboard/DeleteCollaboratorButton'
 import type { User, Trail } from '@/lib/types'
 
 export default async function ColaboradoresPage() {
   const user = await getCurrentUser()
   const supabase = await createClient()
 
-  // Colaboradores da empresa
   const { data: collaborators } = await supabase
     .from('users')
     .select('*')
@@ -16,19 +16,16 @@ export default async function ColaboradoresPage() {
     .eq('role', 'collaborator')
     .order('created_at', { ascending: false })
 
-  // Trilhas da empresa (para o seletor de atribuição)
   const { data: trails } = await supabase
     .from('trails')
     .select('id, title, status')
     .eq('company_id', user!.company_id)
     .order('title')
 
-  // Matrículas existentes (para contar por colaborador)
   const { data: enrollments } = await supabase
     .from('enrollments')
-    .select('user_id, trail_id')
+    .select('id, user_id, trail_id')
 
-  // Plano e limite de colaboradores da empresa
   const { data: company } = await supabase
     .from('companies')
     .select('plan, max_users')
@@ -42,13 +39,14 @@ export default async function ColaboradoresPage() {
   const used = list.length
   const atLimit = used >= maxUsers
 
-  function countTrails(userId: string) {
-    return (enrollments ?? []).filter((e) => e.user_id === userId).length
-  }
-  function assignedTrailIds(userId: string) {
+  function assignedEnrollmentsFor(userId: string) {
     return (enrollments ?? [])
       .filter((e) => e.user_id === userId)
-      .map((e) => e.trail_id)
+      .map((e) => ({
+        id: e.id,
+        trail_id: e.trail_id,
+        trail_title: trailList.find((t) => t.id === e.trail_id)?.title ?? 'Trilha removida',
+      }))
   }
 
   return (
@@ -94,21 +92,28 @@ export default async function ColaboradoresPage() {
               </tr>
             </thead>
             <tbody className="divide-y divide-gray-100">
-              {list.map((c) => (
-                <tr key={c.id}>
-                  <td className="px-5 py-3 font-medium text-gray-900">{c.full_name}</td>
-                  <td className="px-5 py-3 text-gray-600">{c.email}</td>
-                  <td className="px-5 py-3 text-gray-600">{countTrails(c.id)}</td>
-                  <td className="px-5 py-3 text-right">
-                    <AssignTrailButton
-                      collaboratorId={c.id}
-                      collaboratorName={c.full_name}
-                      trails={trailList}
-                      assignedTrailIds={assignedTrailIds(c.id)}
-                    />
-                  </td>
-                </tr>
-              ))}
+              {list.map((c) => {
+                const enrolled = assignedEnrollmentsFor(c.id)
+                return (
+                  <tr key={c.id}>
+                    <td className="px-5 py-3 font-medium text-gray-900">{c.full_name}</td>
+                    <td className="px-5 py-3 text-gray-600">{c.email}</td>
+                    <td className="px-5 py-3 text-gray-600">{enrolled.length}</td>
+                    <td className="px-5 py-3 text-right flex items-center justify-end gap-1">
+                      <AssignTrailButton
+                        collaboratorId={c.id}
+                        collaboratorName={c.full_name}
+                        trails={trailList}
+                        assignedEnrollments={enrolled}
+                      />
+                      <DeleteCollaboratorButton
+                        collaboratorId={c.id}
+                        collaboratorName={c.full_name}
+                      />
+                    </td>
+                  </tr>
+                )
+              })}
             </tbody>
           </table>
         </div>
