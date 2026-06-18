@@ -27,7 +27,7 @@ export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl
 
   // Rotas públicas — não precisam de autenticação
-  const publicRoutes = ['/login', '/register', '/cadastro', '/recuperar-senha', '/redefinir-senha']
+  const publicRoutes = ['/', '/login', '/register', '/cadastro', '/recuperar-senha', '/redefinir-senha']
   if (publicRoutes.includes(pathname)) {
     // Se já está logado, redireciona para a área correta
     if (user) {
