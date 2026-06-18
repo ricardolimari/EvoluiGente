@@ -1,6 +1,6 @@
 'use client'
 
-type CollabStat = { name: string; trails: number; completed: number; avg: number }
+type CollabStat = { name: string; trails: number; completed: number; avg: number; certs: number }
 type TrailStat = { title: string; enrolled: number; completed: number; avg: number }
 
 export function ExportCSVButton({
@@ -21,9 +21,9 @@ export function ExportCSVButton({
     const lines: string[] = []
 
     lines.push('PROGRESSO POR COLABORADOR')
-    lines.push(['Colaborador', 'Trilhas', 'Concluídas', 'Progresso médio (%)'].join(';'))
+    lines.push(['Colaborador', 'Trilhas', 'Concluídas', 'Certificados', 'Progresso médio (%)'].join(';'))
     for (const c of collabStats) {
-      lines.push([c.name, c.trails, c.completed, c.avg].map(escapeCsv).join(';'))
+      lines.push([c.name, c.trails, c.completed, c.certs, c.avg].map(escapeCsv).join(';'))
     }
 
     lines.push('')

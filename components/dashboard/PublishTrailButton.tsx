@@ -8,10 +8,12 @@ export function PublishTrailButton({
   trailId,
   status,
   totalPills,
+  emptyModules = 0,
 }: {
   trailId: string
   status: string
   totalPills: number
+  emptyModules?: number
 }) {
   const router = useRouter()
   const [loading, setLoading] = useState(false)
@@ -22,9 +24,16 @@ export function PublishTrailButton({
   async function handleToggle() {
     setError(null)
 
-    // Não deixa publicar trilha vazia
     if (!isPublished && totalPills === 0) {
       setError('Adicione ao menos uma pílula antes de publicar.')
+      return
+    }
+    if (!isPublished && emptyModules > 0) {
+      setError(
+        emptyModules === 1
+          ? 'Um módulo está sem pílulas. Adicione conteúdo ou remova o módulo antes de publicar.'
+          : `${emptyModules} módulos estão sem pílulas. Adicione conteúdo ou remova-os antes de publicar.`
+      )
       return
     }
 

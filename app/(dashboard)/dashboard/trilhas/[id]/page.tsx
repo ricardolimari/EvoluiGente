@@ -54,6 +54,7 @@ export default async function TrailDetailPage({
 
   const status = STATUS_LABEL[t.status] ?? STATUS_LABEL.draft
   const totalPills = modules.reduce((sum, m) => sum + m.pills.length, 0)
+  const emptyModules = modules.filter((m) => m.pills.length === 0).length
 
   return (
     <div className="max-w-3xl">
@@ -74,7 +75,7 @@ export default async function TrailDetailPage({
         </div>
         <div className="flex items-center gap-1">
           <DeleteTrailButton trailId={t.id} trailTitle={t.title} />
-          <PublishTrailButton trailId={t.id} status={t.status} totalPills={totalPills} />
+          <PublishTrailButton trailId={t.id} status={t.status} totalPills={totalPills} emptyModules={emptyModules} />
         </div>
       </div>
 
@@ -109,7 +110,9 @@ export default async function TrailDetailPage({
             </div>
 
             {module.pills.length === 0 ? (
-              <p className="text-sm text-gray-400 mt-3">Nenhuma pílula neste módulo.</p>
+              <p className="text-sm text-amber-600 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2 mt-3">
+                ⚠ Módulo vazio — adicione ao menos uma pílula para poder publicar a trilha.
+              </p>
             ) : (
               <ul className="mt-3 space-y-2">
                 {module.pills.map((pill) => (
