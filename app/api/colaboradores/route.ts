@@ -37,6 +37,28 @@ export async function POST(request: Request) {
   // 3) Cria o usuário no Auth + perfil (com service role)
   const admin = createAdminClient()
 
+  // Limite de colaboradores conforme o plano da empresa
+  const { data: company } = await admin
+    .from('companies')
+    .select('max_users')
+    .eq('id', caller.company_id)
+    .single()
+
+  const { count: currentCount } = await admin
+    .from('users')
+    .select('id', { count: 'exact', head: true })
+    .eq('company_id', caller.company_id)
+    .eq('role', 'collaborator')
+
+  if (company && (currentCount ?? 0) >= company.max_users) {
+    return NextResponse.json(
+      {
+        error: `Você atingiu o limite de ${company.max_users} colaboradores do seu plano. Faça upgrade para adicionar mais.`,
+      },
+      { status: 403 }
+    )
+  }
+
   const { data: created, error: createError } = await admin.auth.admin.createUser({
     email,
     password,

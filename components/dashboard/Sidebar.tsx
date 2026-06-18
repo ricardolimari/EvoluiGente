@@ -9,6 +9,7 @@ const NAV_ITEMS = [
   { label: 'Trilhas', href: '/dashboard/trilhas', icon: '📚' },
   { label: 'Colaboradores', href: '/dashboard/colaboradores', icon: '👥' },
   { label: 'Relatórios', href: '/dashboard/relatorios', icon: '📊' },
+  { label: 'Plano', href: '/dashboard/plano', icon: '💳' },
   { label: 'Configurações', href: '/dashboard/configuracoes', icon: '⚙️' },
 ]
 
