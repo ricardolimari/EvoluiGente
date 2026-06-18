@@ -13,6 +13,31 @@ const PILL_ICON: Record<string, string> = {
   text: '📄', video: '🎬', quiz: '❓', pdf: '📎',
 }
 
+// Minutos padrão por tipo de pílula quando não há dados precisos
+const PILL_DEFAULT_MIN: Record<string, number> = {
+  video: 15,
+  text: 10,
+  pdf: 20,
+  quiz: 5,
+}
+
+function calcWorkloadMinutes(mods: ModuleWithPills[]): number {
+  let total = 0
+  for (const m of mods) {
+    for (const p of m.pills) {
+      if (p.type === 'video' && p.duration_sec && p.duration_sec > 0) {
+        total += Math.ceil(p.duration_sec / 60)
+      } else if (p.type === 'text' && p.content_text) {
+        const words = p.content_text.trim().split(/\s+/).length
+        total += Math.max(5, Math.ceil(words / 200))
+      } else {
+        total += PILL_DEFAULT_MIN[p.type] ?? 10
+      }
+    }
+  }
+  return total
+}
+
 export default async function CollaboratorTrailPage({
   params,
 }: {
@@ -22,7 +47,6 @@ export default async function CollaboratorTrailPage({
   const user = await getCurrentUser()
   const supabase = await createClient()
 
-  // O colaborador precisa estar matriculado na trilha
   const { data: enrollment } = await supabase
     .from('enrollments')
     .select('*')
@@ -32,7 +56,6 @@ export default async function CollaboratorTrailPage({
 
   if (!enrollment) notFound()
 
-  // Trilha + conteúdo (RLS já garante que é publicada e da empresa)
   const { data: trail } = await supabase
     .from('trails')
     .select('*, modules(*, pills(*))')
@@ -44,7 +67,6 @@ export default async function CollaboratorTrailPage({
   const t = trail as TrailWithContent
   const e = enrollment as Enrollment
 
-  // Progresso do colaborador nesta matrícula
   const { data: progressRows } = await supabase
     .from('progress')
     .select('pill_id, completed')
@@ -64,7 +86,8 @@ export default async function CollaboratorTrailPage({
   const pct = total === 0 ? 0 : Math.round((done / total) * 100)
   const isComplete = total > 0 && done === total
 
-  // Dados para o certificado (quando concluída)
+  const workloadMinutes = calcWorkloadMinutes(modules)
+
   const brand = await getBrandConfig(user!.company_id)
   const { data: existingCert } = await supabase
     .from('certificates')
@@ -81,7 +104,6 @@ export default async function CollaboratorTrailPage({
       <h1 className="text-2xl font-bold text-gray-900 mt-4">{t.title}</h1>
       <p className="text-gray-500 mt-1">{t.description || 'Sem descrição'}</p>
 
-      {/* Banner de conclusão + certificado */}
       {isComplete && (
         <div className="mt-6 bg-green-50 border border-green-200 rounded-xl p-6 text-center">
           <div className="text-3xl">🎉</div>
@@ -98,12 +120,13 @@ export default async function CollaboratorTrailPage({
             platformName={brand.platform_name}
             primaryColor={brand.primary_color}
             secondaryColor={brand.secondary_color}
+            logoUrl={brand.logo_url}
+            workloadMinutes={workloadMinutes}
             alreadyIssued={!!existingCert}
           />
         </div>
       )}
 
-      {/* Progresso geral */}
       <div className="mt-4">
         <div className="flex items-center justify-between text-xs text-gray-500 mb-1">
           <span>{done} de {total} pílulas concluídas</span>
@@ -114,14 +137,12 @@ export default async function CollaboratorTrailPage({
         </div>
       </div>
 
-      {/* Módulos e pílulas */}
       <div className="space-y-4 mt-8">
         {modules.map((module, idx) => (
           <div key={module.id} className="bg-white rounded-xl border border-gray-100 p-5">
             <h3 className="font-semibold text-gray-900">
               {idx + 1}. {module.title}
             </h3>
-
             <ul className="mt-3 space-y-2">
               {module.pills.map((pill) => {
                 const isDone = completedPillIds.has(pill.id)

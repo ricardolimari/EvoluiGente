@@ -120,24 +120,6 @@ export default function LoginPage() {
           </Link>
         </p>
 
-        {/* Usuários de teste */}
-        <div className="mt-6 bg-white rounded-xl border border-gray-100 p-4">
-          <p className="text-xs font-medium text-gray-500 mb-3">Usuários de teste:</p>
-          <div className="space-y-1 text-xs text-gray-600">
-            <div className="flex justify-between">
-              <span>admin@evoluegente.com.br</span>
-              <span className="text-gray-400">Admin@2026!</span>
-            </div>
-            <div className="flex justify-between">
-              <span>gestor@empresademo.com.br</span>
-              <span className="text-gray-400">Gestor@2026!</span>
-            </div>
-            <div className="flex justify-between">
-              <span>colaborador@empresademo.com.br</span>
-              <span className="text-gray-400">Colab@2026!</span>
-            </div>
-          </div>
-        </div>
 
       </div>
     </div>

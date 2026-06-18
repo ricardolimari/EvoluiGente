@@ -5,6 +5,28 @@ import { useRouter } from 'next/navigation'
 import { jsPDF } from 'jspdf'
 import { createClient } from '@/lib/supabase/client'
 
+function formatWorkload(minutes: number): string {
+  if (minutes < 60) return `${minutes} min`
+  const h = Math.floor(minutes / 60)
+  const m = minutes % 60
+  return m === 0 ? `${h}h` : `${h}h ${m}min`
+}
+
+async function fetchLogoBase64(url: string): Promise<string | null> {
+  try {
+    const res = await fetch(url)
+    const blob = await res.blob()
+    return new Promise((resolve) => {
+      const reader = new FileReader()
+      reader.onloadend = () => resolve(reader.result as string)
+      reader.onerror = () => resolve(null)
+      reader.readAsDataURL(blob)
+    })
+  } catch {
+    return null
+  }
+}
+
 export function CertificateButton({
   userId,
   enrollmentId,
@@ -14,6 +36,8 @@ export function CertificateButton({
   platformName,
   primaryColor,
   secondaryColor,
+  logoUrl,
+  workloadMinutes,
   alreadyIssued,
 }: {
   userId: string
@@ -24,68 +48,127 @@ export function CertificateButton({
   platformName: string
   primaryColor: string
   secondaryColor: string
+  logoUrl: string | null
+  workloadMinutes: number
   alreadyIssued: boolean
 }) {
   const router = useRouter()
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
-  function buildPdf() {
+  async function buildPdf() {
     const doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' })
-    const W = doc.internal.pageSize.getWidth()
-    const H = doc.internal.pageSize.getHeight()
+    const W = 297
+    const H = 210
 
-    // Borda
+    const verCode = enrollmentId.replace(/-/g, '').substring(0, 10).toUpperCase()
+    const date = new Date().toLocaleDateString('pt-BR', { day: '2-digit', month: 'long', year: 'numeric' })
+    const workload = formatWorkload(workloadMinutes)
+
+    // Fundo branco
+    doc.setFillColor('#FFFFFF')
+    doc.rect(0, 0, W, H, 'F')
+
+    // Borda externa (cor primária)
     doc.setDrawColor(primaryColor)
-    doc.setLineWidth(2)
-    doc.rect(10, 10, W - 20, H - 20)
+    doc.setLineWidth(3)
+    doc.rect(5, 5, W - 10, H - 10)
 
-    // Título
-    doc.setTextColor(primaryColor)
-    doc.setFont('helvetica', 'bold')
-    doc.setFontSize(34)
-    doc.text('CERTIFICADO', W / 2, 45, { align: 'center' })
-
-    // Linha de acento (cor secundária)
+    // Borda interna (cor secundária)
     doc.setDrawColor(secondaryColor)
-    doc.setLineWidth(1.2)
-    doc.line(W / 2 - 30, 52, W / 2 + 30, 52)
+    doc.setLineWidth(0.8)
+    doc.rect(8, 8, W - 16, H - 16)
 
-    // Subtítulo
-    doc.setTextColor('#444444')
-    doc.setFont('helvetica', 'normal')
-    doc.setFontSize(14)
-    doc.text('Certificamos que', W / 2, 70, { align: 'center' })
+    // Faixa de cabeçalho
+    doc.setFillColor(primaryColor)
+    doc.rect(5, 5, W - 10, 40, 'F')
 
-    // Nome
-    doc.setTextColor('#111111')
+    // Linha de acento (cor secundária) abaixo do cabeçalho
+    doc.setFillColor(secondaryColor)
+    doc.rect(5, 45, W - 10, 2.5, 'F')
+
+    // Logo no cabeçalho (canto direito)
+    const logoBase64 = logoUrl ? await fetchLogoBase64(logoUrl) : null
+    if (logoBase64) {
+      try {
+        doc.addImage(logoBase64, 'auto', W - 62, 8, 50, 30)
+      } catch { /* logo inválido — ignora */ }
+    }
+
+    // Texto do cabeçalho
+    doc.setTextColor('#FFFFFF')
     doc.setFont('helvetica', 'bold')
     doc.setFontSize(26)
-    doc.text(collaboratorName, W / 2, 86, { align: 'center' })
-
-    // Corpo
-    doc.setTextColor('#444444')
+    doc.text('CERTIFICADO', 18, 26)
     doc.setFont('helvetica', 'normal')
-    doc.setFontSize(14)
-    doc.text('concluiu com êxito a trilha de treinamento', W / 2, 102, { align: 'center' })
+    doc.setFontSize(11)
+    doc.text('DE CONCLUSÃO', 18, 36)
 
-    // Trilha
+    if (!logoBase64) {
+      doc.setFont('helvetica', 'bold')
+      doc.setFontSize(12)
+      doc.text(platformName, W - 18, 28, { align: 'right' })
+    }
+
+    // "Certificamos que"
+    doc.setTextColor('#777777')
+    doc.setFont('helvetica', 'normal')
+    doc.setFontSize(13)
+    doc.text('Certificamos que', W / 2, 65, { align: 'center' })
+
+    // Nome do colaborador
     doc.setTextColor(primaryColor)
     doc.setFont('helvetica', 'bold')
-    doc.setFontSize(18)
-    doc.text(`"${trailTitle}"`, W / 2, 116, { align: 'center' })
+    doc.setFontSize(28)
+    doc.text(collaboratorName, W / 2, 82, { align: 'center' })
 
-    // Data
-    const hoje = new Date().toLocaleDateString('pt-BR', { day: '2-digit', month: 'long', year: 'numeric' })
-    doc.setTextColor('#666666')
+    // Linha decorativa sob o nome (cor secundária)
+    const nameW = doc.getTextWidth(collaboratorName)
+    doc.setDrawColor(secondaryColor)
+    doc.setLineWidth(1)
+    doc.line(W / 2 - nameW / 2, 86, W / 2 + nameW / 2, 86)
+
+    // "concluiu com êxito..."
+    doc.setTextColor('#555555')
     doc.setFont('helvetica', 'normal')
     doc.setFontSize(12)
-    doc.text(`Concluído em ${hoje}`, W / 2, 140, { align: 'center' })
+    doc.text('concluiu com êxito a trilha de treinamento', W / 2, 98, { align: 'center' })
 
-    // Plataforma
-    doc.setTextColor('#999999')
+    // Título da trilha
+    doc.setTextColor(primaryColor)
+    doc.setFont('helvetica', 'bold')
+    doc.setFontSize(16)
+    const titleLines = doc.splitTextToSize(`"${trailTitle}"`, W - 80)
+    doc.text(titleLines, W / 2, 111, { align: 'center' })
+
+    const afterTitle = 111 + (titleLines.length - 1) * 9
+
+    // Carga horária e data (mesma linha, separados por |)
+    const infoY = afterTitle + 15
+    doc.setFont('helvetica', 'normal')
     doc.setFontSize(11)
-    doc.text(platformName, W / 2, H - 22, { align: 'center' })
+    doc.setTextColor('#888888')
+    doc.text(`Carga horária: ${workload}`, W / 2 - 6, infoY, { align: 'right' })
+    doc.setTextColor('#CCCCCC')
+    doc.text('  |  ', W / 2, infoY, { align: 'center' })
+    doc.setTextColor('#888888')
+    doc.text(`Concluído em ${date}`, W / 2 + 6, infoY, { align: 'left' })
+
+    // Linha separadora do rodapé
+    doc.setDrawColor('#DDDDDD')
+    doc.setLineWidth(0.5)
+    doc.line(18, 182, W - 18, 182)
+
+    // Rodapé: plataforma à esquerda, código à direita
+    doc.setFont('helvetica', 'bold')
+    doc.setFontSize(10)
+    doc.setTextColor(primaryColor)
+    doc.text(platformName, 18, 191)
+
+    doc.setFont('helvetica', 'normal')
+    doc.setFontSize(9)
+    doc.setTextColor('#AAAAAA')
+    doc.text(`Código de verificação: ${verCode}`, W - 18, 191, { align: 'right' })
 
     return doc
   }
@@ -95,13 +178,12 @@ export function CertificateButton({
     setError(null)
 
     try {
-      const doc = buildPdf()
+      const doc = await buildPdf()
       const blob = doc.output('blob')
       const path = `${userId}/${trailId}.pdf`
 
       const supabase = createClient()
 
-      // Salva o PDF no Storage
       const { error: upErr } = await supabase.storage
         .from('certificates')
         .upload(path, blob, { contentType: 'application/pdf', upsert: true })
@@ -112,14 +194,8 @@ export function CertificateButton({
         return
       }
 
-      // Registra na tabela (idempotente por enrollment)
       const { error: rowErr } = await supabase.from('certificates').upsert(
-        {
-          enrollment_id: enrollmentId,
-          user_id: userId,
-          trail_id: trailId,
-          certificate_url: path,
-        },
+        { enrollment_id: enrollmentId, user_id: userId, trail_id: trailId, certificate_url: path },
         { onConflict: 'enrollment_id' }
       )
 
@@ -129,9 +205,7 @@ export function CertificateButton({
         return
       }
 
-      // Baixa o PDF para o colaborador
       doc.save(`certificado-${trailTitle}.pdf`)
-
       setLoading(false)
       if (!alreadyIssued) router.refresh()
     } catch {
