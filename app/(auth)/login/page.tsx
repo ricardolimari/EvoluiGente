@@ -81,9 +81,12 @@ export default function LoginPage() {
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">
-                Senha
-              </label>
+              <div className="flex items-center justify-between mb-1">
+                <label className="block text-sm font-medium text-gray-700">Senha</label>
+                <Link href="/recuperar-senha" className="text-xs text-indigo-600 hover:underline">
+                  Esqueceu a senha?
+                </Link>
+              </div>
               <input
                 type="password"
                 value={password}
