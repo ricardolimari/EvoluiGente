@@ -15,11 +15,26 @@ export function ProfileForm({
   const toast = useToast()
   const [fullName, setFullName] = useState(initialName)
   const [email, setEmail] = useState(initialEmail)
+  const [confirmEmail, setConfirmEmail] = useState('')
   const [password, setPassword] = useState('')
+  const [confirmPassword, setConfirmPassword] = useState('')
   const [loading, setLoading] = useState(false)
+
+  const emailChanged = email.trim().toLowerCase() !== initialEmail.trim().toLowerCase()
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
+
+    // Confirmações: só valida o que de fato mudou
+    if (emailChanged && email.trim().toLowerCase() !== confirmEmail.trim().toLowerCase()) {
+      toast('Os e-mails não conferem.', 'error')
+      return
+    }
+    if (password && password !== confirmPassword) {
+      toast('As senhas não conferem.', 'error')
+      return
+    }
+
     setLoading(true)
 
     const res = await fetch('/api/perfil', {
@@ -37,6 +52,8 @@ export function ProfileForm({
 
     toast('Perfil atualizado!', 'success')
     setPassword('')
+    setConfirmPassword('')
+    setConfirmEmail('')
     setLoading(false)
     router.refresh()
   }
@@ -68,6 +85,19 @@ export function ProfileForm({
         </p>
       </div>
 
+      {emailChanged && (
+        <div>
+          <label className="block text-sm font-medium text-gray-700 mb-1">Confirmar novo e-mail</label>
+          <input
+            type="email"
+            value={confirmEmail}
+            onChange={(e) => setConfirmEmail(e.target.value)}
+            placeholder="Repita o novo e-mail"
+            className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+          />
+        </div>
+      )}
+
       <div>
         <label className="block text-sm font-medium text-gray-700 mb-1">Nova senha</label>
         <input
@@ -79,6 +109,19 @@ export function ProfileForm({
           className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
         />
       </div>
+
+      {password && (
+        <div>
+          <label className="block text-sm font-medium text-gray-700 mb-1">Confirmar nova senha</label>
+          <input
+            type="password"
+            value={confirmPassword}
+            onChange={(e) => setConfirmPassword(e.target.value)}
+            placeholder="Repita a nova senha"
+            className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+          />
+        </div>
+      )}
 
       <button
         type="submit"
