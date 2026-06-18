@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
 
@@ -108,6 +109,13 @@ export default function LoginPage() {
             </button>
           </form>
         </div>
+
+        <p className="text-center text-sm text-gray-500 mt-6">
+          Não tem conta?{' '}
+          <Link href="/cadastro" className="text-indigo-600 font-medium hover:underline">
+            Cadastre sua empresa grátis
+          </Link>
+        </p>
 
         {/* Usuários de teste */}
         <div className="mt-6 bg-white rounded-xl border border-gray-100 p-4">

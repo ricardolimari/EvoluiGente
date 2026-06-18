@@ -27,7 +27,7 @@ export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl
 
   // Rotas públicas — não precisam de autenticação
-  const publicRoutes = ['/login', '/register']
+  const publicRoutes = ['/login', '/register', '/cadastro']
   if (publicRoutes.includes(pathname)) {
     // Se já está logado, redireciona para a área correta
     if (user) {
@@ -73,5 +73,5 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ['/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)'],
+  matcher: ['/((?!api|_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)'],
 }
