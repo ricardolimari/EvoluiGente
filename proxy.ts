@@ -64,7 +64,7 @@ export async function proxy(request: NextRequest) {
   if (pathname.startsWith('/dashboard') && !['admin', 'manager'].includes(role ?? '')) {
     return NextResponse.redirect(new URL('/home', request.url))
   }
-  if (pathname.startsWith('/home') || pathname.startsWith('/trilha') || pathname.startsWith('/certificados')) {
+  if (pathname.startsWith('/home') || pathname.startsWith('/trilha') || pathname.startsWith('/certificados') || pathname === '/perfil') {
     if (role === 'admin') return NextResponse.redirect(new URL('/admin', request.url))
     if (role === 'manager') return NextResponse.redirect(new URL('/dashboard', request.url))
   }
