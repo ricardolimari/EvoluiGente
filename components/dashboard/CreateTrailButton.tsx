@@ -3,9 +3,11 @@
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
+import { useToast } from '@/components/ui/Toast'
 
 export function CreateTrailButton() {
   const router = useRouter()
+  const toast = useToast()
   const [open, setOpen] = useState(false)
   const [title, setTitle] = useState('')
   const [description, setDescription] = useState('')
@@ -54,6 +56,7 @@ export function CreateTrailButton() {
     }
 
     // Sucesso: fecha o modal, limpa e recarrega a lista
+    toast('Trilha criada!', 'success')
     setOpen(false)
     setTitle('')
     setDescription('')

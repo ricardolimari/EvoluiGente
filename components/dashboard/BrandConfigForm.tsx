@@ -182,6 +182,8 @@ export function BrandConfigForm({
               </span>
             )}
           </div>
+          {/* Faixa de acento (cor secundária) — como aparece de verdade no app */}
+          <div className="h-1" style={{ backgroundColor: secondary }} />
           {/* Corpo simulado */}
           <div className="p-5 bg-gray-50 space-y-3">
             <div className="bg-white rounded-lg border border-gray-100 p-4">
@@ -197,13 +199,9 @@ export function BrandConfigForm({
             >
               Botão primário
             </button>
-            <button
-              className="text-white text-sm font-medium px-4 py-2 rounded-lg w-full"
-              style={{ backgroundColor: secondary }}
-              type="button"
-            >
-              Botão secundário
-            </button>
+            <p className="text-xs text-gray-400 text-center">
+              <span style={{ color: secondary }}>■</span> Cor secundária: faixa de destaque e detalhes do certificado
+            </p>
           </div>
         </div>
       </div>

@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
+import { useToast } from '@/components/ui/Toast'
 
 type PillType = 'text' | 'video' | 'quiz' | 'pdf'
 
@@ -18,6 +19,7 @@ export function CreatePillButton({
   companyId: string
 }) {
   const router = useRouter()
+  const toast = useToast()
   const [open, setOpen] = useState(false)
   const [type, setType] = useState<PillType>('text')
   const [title, setTitle] = useState('')
@@ -88,6 +90,7 @@ export function CreatePillButton({
       }
     }
 
+    toast('Pílula adicionada!', 'success')
     setOpen(false)
     reset()
     setLoading(false)
