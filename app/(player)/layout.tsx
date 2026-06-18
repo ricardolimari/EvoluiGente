@@ -49,6 +49,8 @@ export default async function PlayerLayout({
           </div>
         </div>
       </header>
+      {/* Faixa de acento com a cor secundária da marca */}
+      <div className="h-1" style={{ backgroundColor: 'var(--color-secondary)' }} />
 
       <main className="max-w-3xl mx-auto px-4 py-8">{children}</main>
     </div>

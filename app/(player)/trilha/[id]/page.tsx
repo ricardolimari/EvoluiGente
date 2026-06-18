@@ -97,6 +97,7 @@ export default async function CollaboratorTrailPage({
             trailTitle={t.title}
             platformName={brand.platform_name}
             primaryColor={brand.primary_color}
+            secondaryColor={brand.secondary_color}
             alreadyIssued={!!existingCert}
           />
         </div>

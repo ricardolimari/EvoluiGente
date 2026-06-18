@@ -13,6 +13,7 @@ export function CertificateButton({
   trailTitle,
   platformName,
   primaryColor,
+  secondaryColor,
   alreadyIssued,
 }: {
   userId: string
@@ -22,6 +23,7 @@ export function CertificateButton({
   trailTitle: string
   platformName: string
   primaryColor: string
+  secondaryColor: string
   alreadyIssued: boolean
 }) {
   const router = useRouter()
@@ -43,6 +45,11 @@ export function CertificateButton({
     doc.setFont('helvetica', 'bold')
     doc.setFontSize(34)
     doc.text('CERTIFICADO', W / 2, 45, { align: 'center' })
+
+    // Linha de acento (cor secundária)
+    doc.setDrawColor(secondaryColor)
+    doc.setLineWidth(1.2)
+    doc.line(W / 2 - 30, 52, W / 2 + 30, 52)
 
     // Subtítulo
     doc.setTextColor('#444444')
