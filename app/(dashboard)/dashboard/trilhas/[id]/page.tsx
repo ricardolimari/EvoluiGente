@@ -7,6 +7,8 @@ import { CreatePillButton } from '@/components/dashboard/CreatePillButton'
 import { PublishTrailButton } from '@/components/dashboard/PublishTrailButton'
 import { DeleteTrailButton } from '@/components/dashboard/DeleteTrailButton'
 import { DeletePillButton } from '@/components/dashboard/DeletePillButton'
+import { DeleteModuleButton } from '@/components/dashboard/DeleteModuleButton'
+import { EditModuleButton } from '@/components/dashboard/EditModuleButton'
 import type { Trail, Module, Pill } from '@/lib/types'
 
 type PillWithQuiz = Pill & { quiz_questions: { id: string }[] }
@@ -97,16 +99,20 @@ export default async function TrailDetailPage({
       <div className="space-y-4">
         {modules.map((module, idx) => (
           <div key={module.id} className="bg-white rounded-xl border border-gray-100 p-5">
-            <div className="flex items-center justify-between">
-              <h3 className="font-semibold text-gray-900">
+            <div className="flex items-center justify-between gap-2">
+              <h3 className="font-semibold text-gray-900 flex-1">
                 {idx + 1}. {module.title}
               </h3>
-              <CreatePillButton
-                moduleId={module.id}
-                nextIndex={module.pills.length}
-                trailId={t.id}
-                companyId={user!.company_id}
-              />
+              <div className="flex items-center gap-1">
+                <EditModuleButton moduleId={module.id} currentTitle={module.title} />
+                <DeleteModuleButton moduleId={module.id} moduleTitle={module.title} />
+                <CreatePillButton
+                  moduleId={module.id}
+                  nextIndex={module.pills.length}
+                  trailId={t.id}
+                  companyId={user!.company_id}
+                />
+              </div>
             </div>
 
             {module.pills.length === 0 ? (

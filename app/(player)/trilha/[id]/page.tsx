@@ -13,9 +13,7 @@ const PILL_ICON: Record<string, string> = {
   text: '📄', video: '🎬', quiz: '❓', pdf: '📎',
 }
 
-// Minutos padrão por tipo de pílula quando não há dados precisos
 const PILL_DEFAULT_MIN: Record<string, number> = {
-  video: 15,
   text: 10,
   pdf: 20,
   quiz: 5,
@@ -30,7 +28,7 @@ function calcWorkloadMinutes(mods: ModuleWithPills[]): number {
       } else if (p.type === 'text' && p.content_text) {
         const words = p.content_text.trim().split(/\s+/).length
         total += Math.max(5, Math.ceil(words / 200))
-      } else {
+      } else if (p.type !== 'video') {
         total += PILL_DEFAULT_MIN[p.type] ?? 10
       }
     }

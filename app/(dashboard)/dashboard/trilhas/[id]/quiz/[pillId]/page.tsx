@@ -4,6 +4,7 @@ import { createClient } from '@/lib/supabase/server'
 import { getCurrentUser } from '@/lib/auth'
 import { AddQuestionForm } from '@/components/dashboard/AddQuestionForm'
 import { DeleteQuestionButton } from '@/components/dashboard/DeleteQuestionButton'
+import { GenerateQuizButton } from '@/components/dashboard/GenerateQuizButton'
 import type { Pill, QuizQuestion } from '@/lib/types'
 
 export default async function QuizEditorPage({
@@ -31,20 +32,44 @@ export default async function QuizEditorPage({
 
   const list = (questions ?? []) as QuizQuestion[]
 
+  // Busca pílulas de texto e PDF da trilha para usar como fonte de geração
+  type PillRow = { id: string; title: string; type: string }
+  const { data: modulesWithPills } = await supabase
+    .from('modules')
+    .select('pills(id, title, type)')
+    .eq('trail_id', id)
+
+  const sourcePills = (modulesWithPills ?? [])
+    .flatMap((m: { pills: PillRow[] }) => m.pills ?? [])
+    .filter((p: PillRow) => p.type === 'text' || p.type === 'pdf')
+    .map((p: PillRow) => ({ id: p.id, title: p.title, type: p.type as 'text' | 'pdf' }))
+
   return (
     <div className="max-w-2xl">
       <Link href={`/dashboard/trilhas/${id}`} className="text-sm text-gray-500 hover:text-gray-900">
         ← Voltar para a trilha
       </Link>
 
-      <h1 className="text-2xl font-bold text-gray-900 mt-4">{(pill as Pill).title}</h1>
-      <p className="text-gray-500 mt-1">Perguntas de múltipla escolha do quiz.</p>
+      <div className="flex items-center justify-between mt-4">
+        <div>
+          <h1 className="text-2xl font-bold text-gray-900">{(pill as Pill).title}</h1>
+          <p className="text-gray-500 mt-1">Perguntas de múltipla escolha do quiz.</p>
+        </div>
+        <GenerateQuizButton
+          pillId={pillId}
+          nextIndex={list.length}
+          sourcePills={sourcePills}
+        />
+      </div>
 
       {/* Lista de perguntas */}
       <div className="space-y-3 mt-6">
         {list.length === 0 && (
           <div className="bg-white rounded-xl border border-gray-100 p-8 text-center">
             <p className="text-gray-500">Nenhuma pergunta ainda.</p>
+            <p className="text-sm text-gray-400 mt-1">
+              Adicione manualmente ou use o botão <strong>✨ Gerar com IA</strong> acima.
+            </p>
           </div>
         )}
 
