@@ -1,4 +1,4 @@
-import Link from 'next/link'
+﻿import Link from 'next/link'
 import { redirect } from 'next/navigation'
 import { getCurrentUser } from '@/lib/auth'
 
@@ -16,7 +16,7 @@ export default async function Home() {
       {/* Nav */}
       <nav className="border-b border-gray-100 bg-white/80 backdrop-blur-sm sticky top-0 z-10">
         <div className="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between">
-          <span className="text-xl font-bold text-indigo-600">EvolueGente</span>
+          <span className="text-xl font-bold text-indigo-600">EvoluiGente</span>
           <div className="flex items-center gap-3">
             <Link href="/login" className="text-sm text-gray-600 hover:text-gray-900 font-medium px-3 py-1.5">
               Entrar
@@ -182,7 +182,7 @@ export default async function Home() {
 
           <p className="text-center text-sm text-gray-400 mt-8">
             Mais de 200 colaboradores?{' '}
-            <a href="mailto:contato@evoluegente.com.br" className="text-indigo-600 hover:underline">
+            <a href="mailto:contato@evoluigente.com.br" className="text-indigo-600 hover:underline">
               Fale com a gente sobre o Enterprise
             </a>
           </p>
@@ -206,12 +206,12 @@ export default async function Home() {
       {/* Footer */}
       <footer className="border-t border-gray-100 py-8">
         <div className="max-w-6xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-4">
-          <span className="text-sm font-bold text-indigo-600">EvolueGente</span>
-          <p className="text-xs text-gray-400">© {new Date().getFullYear()} EvolueGente. Todos os direitos reservados.</p>
+          <span className="text-sm font-bold text-indigo-600">EvoluiGente</span>
+          <p className="text-xs text-gray-400">© {new Date().getFullYear()} EvoluiGente. Todos os direitos reservados.</p>
           <div className="flex gap-4 text-xs text-gray-400">
             <Link href="/login" className="hover:text-gray-600">Entrar</Link>
             <Link href="/cadastro" className="hover:text-gray-600">Cadastro</Link>
-            <a href="mailto:contato@evoluegente.com.br" className="hover:text-gray-600">Contato</a>
+            <a href="mailto:contato@evoluigente.com.br" className="hover:text-gray-600">Contato</a>
           </div>
         </div>
       </footer>

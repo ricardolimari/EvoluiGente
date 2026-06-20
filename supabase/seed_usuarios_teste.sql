@@ -1,5 +1,5 @@
--- ============================================================
--- SCRIPT DE USUÁRIOS DE TESTE — EvolueGente
+﻿-- ============================================================
+-- SCRIPT DE USUÁRIOS DE TESTE — EvoluiGente
 -- ============================================================
 -- INSTRUÇÕES:
 -- 1. Execute a migração principal (migration_001_initial.sql) antes deste script
@@ -17,7 +17,7 @@
 -- ============================================================
 --
 --  Usuário 1 — Super Admin
---    E-mail: admin@evoluegente.com.br
+--    E-mail: admin@evoluigente.com.br
 --    Senha:  Admin@2026!
 --
 --  Usuário 2 — Gestor
@@ -43,8 +43,8 @@
 INSERT INTO companies (id, name, slug, plan, max_users)
 VALUES (
   'aaaaaaaa-0000-0000-0000-000000000001',
-  'EvolueGente (Interno)',
-  'evoluegente-interno',
+  'EvoluiGente (Interno)',
+  'evoluigente-interno',
   'enterprise',
   9999
 )
@@ -53,7 +53,7 @@ ON CONFLICT (id) DO NOTHING;
 INSERT INTO brand_configs (company_id, platform_name, primary_color, secondary_color)
 VALUES (
   'aaaaaaaa-0000-0000-0000-000000000001',
-  'EvolueGente Admin',
+  'EvoluiGente Admin',
   '#6366F1',
   '#F59E0B'
 )
@@ -94,7 +94,7 @@ VALUES (
   'UUID_ADMIN',   -- ← substitua pelo UUID real do Supabase Auth
   'aaaaaaaa-0000-0000-0000-000000000001',
   'Kellen Silva',
-  'admin@evoluegente.com.br',
+  'admin@evoluigente.com.br',
   'admin'
 );
 

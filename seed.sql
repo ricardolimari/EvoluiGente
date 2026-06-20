@@ -1,4 +1,4 @@
--- EvolueGente — Dados de Seed para Desenvolvimento
+﻿-- EvoluiGente — Dados de Seed para Desenvolvimento
 -- Execute APÓS a migração inicial
 -- ATENÇÃO: Use apenas em ambiente de desenvolvimento
 

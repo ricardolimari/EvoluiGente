@@ -1,6 +1,6 @@
-# EvolueGente — Guia do Desenvolvedor
+﻿# EvoluiGente — Guia do Desenvolvedor
 
-> Este guia é para quem vai trabalhar no código do EvolueGente. Leia do início ao fim antes de começar.
+> Este guia é para quem vai trabalhar no código do EvoluiGente. Leia do início ao fim antes de começar.
 
 ---
 
@@ -37,15 +37,15 @@ Para trabalhar neste projeto, você precisa ter instalado:
 ### Clonar e instalar
 
 ```bash
-git clone https://github.com/[usuario]/evoluegente.git
-cd evoluegente
+git clone https://github.com/[usuario]/evoluigente.git
+cd evoluigente
 npm install
 ```
 
 ### Configurar Supabase para desenvolvimento
 
 1. Acesse [app.supabase.com](https://app.supabase.com)
-2. Crie um novo projeto chamado `evoluegente-dev`
+2. Crie um novo projeto chamado `evoluigente-dev`
 3. Vá em **Settings → API** e copie:
    - `Project URL`
    - `anon public` key
@@ -306,4 +306,4 @@ Para fazer o deploy manualmente: `vercel --prod` (precisa da CLI da Vercel insta
 
 ---
 
-*Documentação mantida pela equipe EvolueGente. Última atualização: Junho 2026.*
+*Documentação mantida pela equipe EvoluiGente. Última atualização: Junho 2026.*

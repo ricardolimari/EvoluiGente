@@ -1,9 +1,9 @@
-import type { Metadata } from 'next'
+﻿import type { Metadata } from 'next'
 import './globals.css'
 import { ToastProvider } from '@/components/ui/Toast'
 
 export const metadata: Metadata = {
-  title: 'EvolueGente',
+  title: 'EvoluiGente',
   description: 'Plataforma de microlearning para equipes',
 }
 

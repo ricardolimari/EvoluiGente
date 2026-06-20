@@ -1,4 +1,4 @@
-import { redirect } from 'next/navigation'
+﻿import { redirect } from 'next/navigation'
 import { getCurrentUser } from '@/lib/auth'
 import { LogoutButton } from '@/components/dashboard/LogoutButton'
 
@@ -19,7 +19,7 @@ export default async function AdminLayout({
       <header className="h-16 bg-white border-b border-gray-100">
         <div className="max-w-5xl mx-auto h-full flex items-center justify-between px-4">
           <span className="text-lg font-bold text-gray-900">
-            EvolueGente <span className="text-indigo-600">Admin</span>
+            EvoluiGente <span className="text-indigo-600">Admin</span>
           </span>
           <div className="flex items-center gap-4">
             <span className="text-sm text-gray-600">{user.full_name}</span>

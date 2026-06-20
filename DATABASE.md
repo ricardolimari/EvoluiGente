@@ -1,4 +1,4 @@
-# EvolueGente — Banco de Dados (Schema)
+﻿# EvoluiGente — Banco de Dados (Schema)
 
 > Este documento descreve todas as tabelas, relacionamentos e políticas de segurança (RLS) do banco PostgreSQL via Supabase.
 
@@ -29,7 +29,7 @@ companies (empresas)
 CREATE TABLE companies (
   id            UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   name          TEXT NOT NULL,
-  slug          TEXT UNIQUE NOT NULL,       -- usado na URL: evoluegente.com/empresa-slug
+  slug          TEXT UNIQUE NOT NULL,       -- usado na URL: evoluigente.com/empresa-slug
   plan          TEXT NOT NULL DEFAULT 'starter', -- starter | growth | pro | enterprise
   max_users     INT NOT NULL DEFAULT 10,
   active        BOOLEAN NOT NULL DEFAULT true,
@@ -77,7 +77,7 @@ CREATE TABLE users (
 ```
 
 **Roles:**
-- `admin` — Super admin da instância (uso interno/EvolueGente)
+- `admin` — Super admin da instância (uso interno/EvoluiGente)
 - `manager` — Gestor da empresa (cria trilhas, vê relatórios)
 - `collaborator` — Colaborador (faz os treinamentos)
 
@@ -279,4 +279,4 @@ certificates ──── enrollments (1:1)
 
 ---
 
-*Documentação mantida pela equipe EvolueGente. Última atualização: Junho 2026.*
+*Documentação mantida pela equipe EvoluiGente. Última atualização: Junho 2026.*

@@ -1,13 +1,13 @@
--- ============================================================
--- SEED COM UUIDs REAIS — EvolueGente
+﻿-- ============================================================
+-- SEED COM UUIDs REAIS — EvoluiGente
 -- ============================================================
 
 -- Empresa interna (Super Admin)
 INSERT INTO companies (id, name, slug, plan, max_users)
 VALUES (
   'aaaaaaaa-0000-0000-0000-000000000001',
-  'EvolueGente (Interno)',
-  'evoluegente-interno',
+  'EvoluiGente (Interno)',
+  'evoluigente-interno',
   'enterprise',
   9999
 )
@@ -16,7 +16,7 @@ ON CONFLICT (id) DO NOTHING;
 INSERT INTO brand_configs (company_id, platform_name, primary_color, secondary_color)
 VALUES (
   'aaaaaaaa-0000-0000-0000-000000000001',
-  'EvolueGente Admin',
+  'EvoluiGente Admin',
   '#6366F1',
   '#F59E0B'
 )
@@ -48,7 +48,7 @@ VALUES (
   'f235b2d7-8469-46f4-9fa0-c9dcbff1af1a',
   'aaaaaaaa-0000-0000-0000-000000000001',
   'Kellen Silva',
-  'admin@evoluegente.com.br',
+  'admin@evoluigente.com.br',
   'admin'
 )
 ON CONFLICT (id) DO NOTHING;

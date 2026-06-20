@@ -1,4 +1,4 @@
-# EvolueGente — Roadmap de Desenvolvimento
+﻿# EvoluiGente — Roadmap de Desenvolvimento
 
 > Prioridade máxima: chegar ao MVP funcional com o mínimo de features para validar pagamento.
 
@@ -160,4 +160,4 @@ A ordem das telas para implementar uma a uma:
 
 ---
 
-*Documentação mantida pela equipe EvolueGente. Última atualização: Junho 2026.*
+*Documentação mantida pela equipe EvoluiGente. Última atualização: Junho 2026.*
