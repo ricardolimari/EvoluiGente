@@ -1,15 +1,15 @@
-# PROMPT MESTRE — EvolueGente
+﻿# PROMPT MESTRE — EvoluiGente
 # Cole este prompt inteiro em uma nova conversa no Claude para começar o desenvolvimento
 
 ---
 
-Você vai me ajudar a construir o **EvolueGente**, um SaaS B2B de microlearning white-label para pequenas e médias empresas brasileiras. Vou te passar toda a documentação do projeto abaixo. Leia tudo antes de começar qualquer código.
+Você vai me ajudar a construir o **EvoluiGente**, um SaaS B2B de microlearning white-label para pequenas e médias empresas brasileiras. Vou te passar toda a documentação do projeto abaixo. Leia tudo antes de começar qualquer código.
 
 ---
 
 ## VISÃO GERAL DO PRODUTO
 
-O EvolueGente é uma plataforma onde:
+O EvoluiGente é uma plataforma onde:
 - **Eu (Super Admin)** crio empresas clientes e gerencio a plataforma
 - **Gestores** (donos de empresa ou RH) criam trilhas de treinamento e gerenciam colaboradores
 - **Colaboradores** (funcionários) fazem os treinamentos e recebem certificados
@@ -31,7 +31,7 @@ O EvolueGente é uma plataforma onde:
 ## ESTRUTURA DE PASTAS DO PROJETO
 
 ```
-evoluegente/
+evoluigente/
 ├── app/
 │   ├── (auth)/
 │   │   └── login/

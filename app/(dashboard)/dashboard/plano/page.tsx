@@ -1,4 +1,4 @@
-import { createClient } from '@/lib/supabase/server'
+﻿import { createClient } from '@/lib/supabase/server'
 import { getCurrentUser } from '@/lib/auth'
 
 type Plan = {
@@ -124,7 +124,7 @@ export default async function PlanoPage() {
                   </button>
                 ) : isUpgrade ? (
                   <a
-                    href={`mailto:contato@evoluegente.com.br?subject=Upgrade para o plano ${plan.name}`}
+                    href={`mailto:contato@evoluigente.com.br?subject=Upgrade para o plano ${plan.name}`}
                     className="block text-center w-full text-sm font-medium py-2 rounded-lg text-white bg-[var(--color-primary)] hover:opacity-90 transition-opacity"
                   >
                     Fazer upgrade
@@ -145,7 +145,7 @@ export default async function PlanoPage() {
 
       <p className="text-center text-sm text-gray-400 mt-6">
         Precisa de mais de 200 colaboradores?{' '}
-        <a href="mailto:contato@evoluegente.com.br?subject=Plano Enterprise" className="text-[var(--color-primary)] hover:underline">
+        <a href="mailto:contato@evoluigente.com.br?subject=Plano Enterprise" className="text-[var(--color-primary)] hover:underline">
           Fale com a gente sobre o Enterprise
         </a>
       </p>

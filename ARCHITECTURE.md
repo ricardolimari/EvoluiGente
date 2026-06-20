@@ -1,10 +1,10 @@
-# EvolueGente — Arquitetura e Decisões Técnicas
+﻿# EvoluiGente — Arquitetura e Decisões Técnicas
 
 ---
 
 ## 1. Arquitetura Multi-tenant
 
-O EvolueGente opera como uma arquitetura **multi-tenant com isolamento por linha** (row-level tenancy). Isso significa que:
+O EvoluiGente opera como uma arquitetura **multi-tenant com isolamento por linha** (row-level tenancy). Isso significa que:
 
 - Todos os clientes (empresas) estão no **mesmo banco de dados**
 - Os dados são isolados pela coluna `company_id` em cada tabela
@@ -191,12 +191,12 @@ const { data } = await supabase.from('trails').select('*') // sem filtro de empr
 | Ambiente | Branch | URL |
 |---|---|---|
 | **Desenvolvimento** | `develop` | `localhost:3000` |
-| **Staging** | `staging` | `evoluegente-staging.vercel.app` |
-| **Produção** | `main` | `evoluegente.com.br` |
+| **Staging** | `staging` | `evoluigente-staging.vercel.app` |
+| **Produção** | `main` | `evoluigente.com.br` |
 
 - Cada ambiente tem seu próprio projeto no Supabase
 - Variáveis de ambiente configuradas no painel da Vercel por ambiente
 
 ---
 
-*Documentação mantida pela equipe EvolueGente. Última atualização: Junho 2026.*
+*Documentação mantida pela equipe EvoluiGente. Última atualização: Junho 2026.*

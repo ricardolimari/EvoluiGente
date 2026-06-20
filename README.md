@@ -1,4 +1,4 @@
-# EvolueGente — Documentação do Projeto
+﻿# EvoluiGente — Documentação do Projeto
 
 > Plataforma B2B de microlearning white-label para pequenas e médias empresas brasileiras.
 
@@ -22,7 +22,7 @@
 
 ## 1. Visão Geral
 
-O **EvolueGente** é um SaaS B2B de microlearning com arquitetura **white-label**. Empresas contratantes (clientes B2B) recebem uma plataforma de treinamento com a própria marca, onde cadastram colaboradores e criam ou consomem trilhas de aprendizado em formato de pílulas curtas (microlearning).
+O **EvoluiGente** é um SaaS B2B de microlearning com arquitetura **white-label**. Empresas contratantes (clientes B2B) recebem uma plataforma de treinamento com a própria marca, onde cadastram colaboradores e criam ou consomem trilhas de aprendizado em formato de pílulas curtas (microlearning).
 
 O produto é especialmente desenhado para **PMEs brasileiras** que não possuem RH estruturado, mas precisam capacitar equipes de forma rápida, barata e rastreável.
 
@@ -38,7 +38,7 @@ Pequenas e médias empresas enfrentam:
 - **Alta rotatividade** que exige onboarding rápido e padronizado
 - **Nenhum dado** sobre engajamento e evolução dos funcionários
 
-O EvolueGente resolve isso com pílulas de 3–5 minutos, acesso mobile-first, e painel simples para o gestor acompanhar tudo.
+O EvoluiGente resolve isso com pílulas de 3–5 minutos, acesso mobile-first, e painel simples para o gestor acompanhar tudo.
 
 ---
 
@@ -88,7 +88,7 @@ O EvolueGente resolve isso com pílulas de 3–5 minutos, acesso mobile-first, e
 ## 6. Estrutura de Repositório
 
 ```
-evoluegente/
+evoluigente/
 ├── app/                        # Next.js App Router
 │   ├── (auth)/                 # Rotas de autenticação
 │   │   ├── login/
@@ -200,8 +200,8 @@ Permite que cada empresa configure:
 
 ```bash
 # 1. Clonar o repositório
-git clone https://github.com/seu-usuario/evoluegente.git
-cd evoluegente
+git clone https://github.com/seu-usuario/evoluigente.git
+cd evoluigente
 
 # 2. Instalar dependências
 npm install
@@ -237,4 +237,4 @@ SUPABASE_SERVICE_ROLE_KEY=xxxx
 
 ---
 
-*Documentação mantida pela equipe EvolueGente. Última atualização: Junho 2026.*
+*Documentação mantida pela equipe EvoluiGente. Última atualização: Junho 2026.*

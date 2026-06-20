@@ -1,4 +1,4 @@
--- EvolueGente — Migração Inicial
+﻿-- EvoluiGente — Migração Inicial
 -- Execute este script no SQL Editor do Supabase
 -- Criado em: Junho 2026
 
