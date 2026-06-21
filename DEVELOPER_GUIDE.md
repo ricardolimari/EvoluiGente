@@ -1,4 +1,4 @@
-﻿# EvoluiGente — Guia do Desenvolvedor
+# EvoluiGente — Guia do Desenvolvedor
 
 > Este guia é para quem vai trabalhar no código do EvoluiGente. Leia do início ao fim antes de começar.
 

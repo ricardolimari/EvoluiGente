@@ -1,4 +1,4 @@
-﻿# PROMPT MESTRE — EvoluiGente
+# PROMPT MESTRE — EvoluiGente
 # Cole este prompt inteiro em uma nova conversa no Claude para começar o desenvolvimento
 
 ---

@@ -1,4 +1,4 @@
-﻿# EvoluiGente — Arquitetura e Decisões Técnicas
+# EvoluiGente — Arquitetura e Decisões Técnicas
 
 ---
 

@@ -1,4 +1,4 @@
-﻿# EvoluiGente — Documentação do Projeto
+# EvoluiGente — Documentação do Projeto
 
 > Plataforma B2B de microlearning white-label para pequenas e médias empresas brasileiras.
 

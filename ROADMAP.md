@@ -1,4 +1,4 @@
-﻿# EvoluiGente — Roadmap de Desenvolvimento
+# EvoluiGente — Roadmap de Desenvolvimento
 
 > Prioridade máxima: chegar ao MVP funcional com o mínimo de features para validar pagamento.
 

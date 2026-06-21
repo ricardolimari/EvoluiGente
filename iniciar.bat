@@ -1,4 +1,4 @@
-﻿@echo off
+@echo off
 REM ============================================================
 REM  EvoluiGente - inicia o servidor de dev e abre o navegador
 REM ============================================================

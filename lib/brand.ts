@@ -1,4 +1,4 @@
-﻿import { createClient } from '@/lib/supabase/server'
+import { createClient } from '@/lib/supabase/server'
 import type { BrandConfig } from '@/lib/types'
 
 const DEFAULT_BRAND: Pick<BrandConfig, 'platform_name' | 'logo_url' | 'primary_color' | 'secondary_color'> = {

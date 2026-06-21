@@ -1,4 +1,4 @@
-﻿# EvoluiGente — Banco de Dados (Schema)
+# EvoluiGente — Banco de Dados (Schema)
 
 > Este documento descreve todas as tabelas, relacionamentos e políticas de segurança (RLS) do banco PostgreSQL via Supabase.
 
