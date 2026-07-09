@@ -38,10 +38,21 @@ export default async function CollaboratorHome() {
 
   return (
     <div>
-      <h1 className="text-2xl font-bold text-gray-900">
-        Olá, {user?.full_name.split(' ')[0]} 👋
-      </h1>
-      <p className="text-gray-500 mt-1">Seus treinamentos atribuídos.</p>
+      <div className="flex items-start justify-between gap-4">
+        <div>
+          <h1 className="text-2xl font-bold text-gray-900">
+            Olá, {user?.full_name.split(' ')[0]} 👋
+          </h1>
+          <p className="text-gray-500 mt-1">Seus treinamentos atribuídos.</p>
+        </div>
+        <a
+          href="/perfil"
+          className="flex-shrink-0 flex items-center gap-1.5 bg-amber-50 border border-amber-200 rounded-full px-3 py-1.5 hover:bg-amber-100 transition-colors"
+        >
+          <span>⚡</span>
+          <span className="text-sm font-bold text-amber-700">{user?.xp ?? 0} XP</span>
+        </a>
+      </div>
 
       {list.length === 0 && (
         <div className="bg-white rounded-xl border border-gray-100 p-12 text-center mt-6">

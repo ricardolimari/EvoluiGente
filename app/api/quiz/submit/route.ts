@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
+import { createAdminClient } from '@/lib/supabase/admin'
 
 export async function POST(request: Request) {
   const supabase = await createClient()
@@ -64,5 +65,19 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: 'Erro ao salvar o resultado.' }, { status: 400 })
   }
 
-  return NextResponse.json({ correct, total, score })
+  // Gamificação (SECURITY DEFINER, service_role only)
+  const admin = createAdminClient()
+  const { data: gamification } = await admin.rpc('award_gamification', {
+    p_user_id:  user.id,
+    p_trail_id: trailId,
+    p_score:    score,
+  })
+
+  return NextResponse.json({
+    correct,
+    total,
+    score,
+    xp_gained:  (gamification as { xp_gained: number } | null)?.xp_gained  ?? 10,
+    new_badges: (gamification as { new_badges: string[] } | null)?.new_badges ?? [],
+  })
 }

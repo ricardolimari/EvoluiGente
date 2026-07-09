@@ -2,11 +2,20 @@
 
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
+import { badgeIcon, badgeLabel } from '@/lib/gamification'
 
 type Question = {
   id: string
   question: string
   options: string[]
+}
+
+type Result = {
+  correct: number
+  total: number
+  score: number
+  xp_gained: number
+  new_badges: string[]
 }
 
 export function QuizPlayer({
@@ -21,8 +30,8 @@ export function QuizPlayer({
   const router = useRouter()
   const [answers, setAnswers] = useState<Record<string, number>>({})
   const [loading, setLoading] = useState(false)
-  const [error, setError] = useState<string | null>(null)
-  const [result, setResult] = useState<{ correct: number; total: number; score: number } | null>(null)
+  const [error, setError]     = useState<string | null>(null)
+  const [result, setResult]   = useState<Result | null>(null)
 
   const allAnswered = questions.every((q) => answers[q.id] !== undefined)
 
@@ -47,7 +56,7 @@ export function QuizPlayer({
       return
     }
 
-    setResult(data)
+    setResult({ ...data, xp_gained: data.xp_gained ?? 10, new_badges: data.new_badges ?? [] })
     setLoading(false)
     router.refresh()
   }
@@ -64,7 +73,24 @@ export function QuizPlayer({
         <p className={`text-3xl font-bold mt-2 ${aprovado ? 'text-green-600' : 'text-amber-600'}`}>
           {result.score}%
         </p>
-        <p className="text-gray-500 text-sm mt-3">Pílula concluída.</p>
+
+        {/* XP ganho */}
+        <div className="mt-4 inline-flex items-center gap-2 bg-amber-50 border border-amber-200 rounded-full px-4 py-1.5">
+          <span className="text-amber-600 font-bold text-sm">⚡ +{result.xp_gained} XP</span>
+        </div>
+
+        {/* Conquistas desbloqueadas */}
+        {result.new_badges.length > 0 && (
+          <div className="mt-4 space-y-1">
+            {result.new_badges.map((b) => (
+              <p key={b} className="text-sm text-gray-700 font-medium">
+                {badgeIcon(b)} {badgeLabel(b)} desbloqueada!
+              </p>
+            ))}
+          </div>
+        )}
+
+        <p className="text-gray-500 text-sm mt-4">Pílula concluída.</p>
         <button
           onClick={() => router.push(`/trilha/${trailId}`)}
           className="mt-6 bg-[var(--color-primary)] text-white text-sm font-medium px-5 py-2.5 rounded-lg hover:opacity-90 transition-colors"

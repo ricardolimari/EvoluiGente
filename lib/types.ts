@@ -35,8 +35,24 @@ export interface User {
   role: UserRole
   avatar_url: string | null
   active: boolean
+  xp: number
   created_at: string
   updated_at: string
+}
+
+export interface Badge {
+  id: string
+  name: string
+  description: string
+  icon: string
+  created_at: string
+}
+
+export interface UserBadge {
+  id: string
+  user_id: string
+  badge_id: string
+  awarded_at: string
 }
 
 export interface Trail {
