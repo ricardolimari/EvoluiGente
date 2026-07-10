@@ -3,6 +3,7 @@ import { redirect } from 'next/navigation'
 import { getCurrentUser } from '@/lib/auth'
 import { getBrandConfig } from '@/lib/brand'
 import { LogoutButton } from '@/components/dashboard/LogoutButton'
+import { ImpersonationBanner } from '@/components/ImpersonationBanner'
 
 export default async function PlayerLayout({
   children,
@@ -26,6 +27,7 @@ export default async function PlayerLayout({
         ['--color-secondary' as string]: brand.secondary_color,
       }}
     >
+      <ImpersonationBanner />
       <header className="h-16 bg-white border-b border-gray-100">
         <div className="max-w-3xl mx-auto h-full flex items-center justify-between px-4">
           {brand.logo_url ? (

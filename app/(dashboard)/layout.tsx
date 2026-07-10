@@ -3,6 +3,7 @@ import { getCurrentUser } from '@/lib/auth'
 import { getBrandConfig } from '@/lib/brand'
 import { Sidebar } from '@/components/dashboard/Sidebar'
 import { UserMenu } from '@/components/dashboard/UserMenu'
+import { ImpersonationBanner } from '@/components/ImpersonationBanner'
 
 export default async function DashboardLayout({
   children,
@@ -28,6 +29,7 @@ export default async function DashboardLayout({
       <Sidebar platformName={brand.platform_name} logoUrl={brand.logo_url} />
 
       <div className="flex-1 flex flex-col overflow-hidden">
+        <ImpersonationBanner />
         {/* Header (deixa espaço à esquerda no mobile para o botão de menu) */}
         <header className="h-16 bg-white border-b border-gray-100 flex items-center justify-end px-4 sm:px-6 pl-16 md:pl-6">
           <UserMenu

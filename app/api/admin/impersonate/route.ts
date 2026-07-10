@@ -30,9 +30,9 @@ export async function POST(request: Request) {
     email,
   })
 
-  if (error || !data?.properties?.action_link) {
+  if (error || !data?.properties?.hashed_token) {
     return NextResponse.json({ error: error?.message ?? 'Erro ao gerar link.' }, { status: 500 })
   }
 
-  return NextResponse.json({ link: data.properties.action_link })
+  return NextResponse.json({ tokenHash: data.properties.hashed_token })
 }
