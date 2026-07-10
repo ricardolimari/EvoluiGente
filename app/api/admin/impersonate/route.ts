@@ -12,11 +12,11 @@ export async function POST(request: Request) {
   const admin = createAdminClient()
   const { data: profile } = await admin
     .from('users')
-    .select('role')
+    .select('role, company_id')
     .eq('id', user.id)
     .single()
 
-  if (profile?.role !== 'admin') {
+  if (!profile || (profile.role !== 'admin' && profile.role !== 'manager')) {
     return NextResponse.json({ error: 'Acesso negado.' }, { status: 403 })
   }
 
@@ -24,6 +24,26 @@ export async function POST(request: Request) {
   const email = body?.email as string | undefined
 
   if (!email) return NextResponse.json({ error: 'E-mail obrigatório.' }, { status: 400 })
+
+  // Busca o perfil-alvo para validar a permissão
+  const { data: target } = await admin
+    .from('users')
+    .select('role, company_id')
+    .eq('email', email)
+    .single()
+
+  if (!target) {
+    return NextResponse.json({ error: 'Usuário não encontrado.' }, { status: 404 })
+  }
+
+  // Super admin acessa qualquer usuário. Gestor só acessa colaboradores da própria empresa.
+  const isAllowed =
+    profile.role === 'admin' ||
+    (profile.role === 'manager' && target.role === 'collaborator' && target.company_id === profile.company_id)
+
+  if (!isAllowed) {
+    return NextResponse.json({ error: 'Acesso negado.' }, { status: 403 })
+  }
 
   const { data, error } = await admin.auth.admin.generateLink({
     type: 'magiclink',

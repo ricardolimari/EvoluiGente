@@ -34,7 +34,7 @@ export function ImpersonationBanner() {
     }
 
     localStorage.removeItem('impersonating')
-    window.location.href = '/admin'
+    window.location.href = '/'
   }
 
   if (!target) return null
@@ -49,7 +49,7 @@ export function ImpersonationBanner() {
         disabled={loading}
         className="bg-white/20 hover:bg-white/30 transition-colors rounded-lg px-3 py-1 text-xs font-semibold disabled:opacity-50"
       >
-        {loading ? 'Voltando...' : 'Voltar para admin'}
+        {loading ? 'Voltando...' : 'Voltar'}
       </button>
     </div>
   )

@@ -3,6 +3,7 @@ import { getCurrentUser } from '@/lib/auth'
 import { InviteCollaboratorButton } from '@/components/dashboard/InviteCollaboratorButton'
 import { AssignTrailButton } from '@/components/dashboard/AssignTrailButton'
 import { DeleteCollaboratorButton } from '@/components/dashboard/DeleteCollaboratorButton'
+import { ImpersonateButton } from '@/components/admin/ImpersonateButton'
 import type { User, Trail } from '@/lib/types'
 
 export default async function ColaboradoresPage() {
@@ -100,6 +101,7 @@ export default async function ColaboradoresPage() {
                     <td className="px-5 py-3 text-gray-600">{c.email}</td>
                     <td className="px-5 py-3 text-gray-600">{enrolled.length}</td>
                     <td className="px-5 py-3 text-right flex items-center justify-end gap-1">
+                      <ImpersonateButton email={c.email} name={c.full_name} />
                       <AssignTrailButton
                         collaboratorId={c.id}
                         collaboratorName={c.full_name}
