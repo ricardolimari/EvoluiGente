@@ -1,3 +1,4 @@
+import Link from 'next/link'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { CreateCompanyButton } from '@/components/admin/CreateCompanyButton'
 import { EditCompanyButton } from '@/components/admin/EditCompanyButton'
@@ -72,7 +73,12 @@ export default async function AdminPage() {
                 return (
                   <tr key={c.id} className={c.active ? '' : 'opacity-50'}>
                     <td className="px-5 py-3">
-                      <p className="font-medium text-gray-900">{c.name}</p>
+                      <Link
+                        href={`/admin/empresa/${c.id}`}
+                        className="font-medium text-gray-900 hover:text-indigo-600 transition-colors"
+                      >
+                        {c.name}
+                      </Link>
                       <p className="text-xs text-gray-400">{c.slug}</p>
                     </td>
                     <td className="px-5 py-3">
