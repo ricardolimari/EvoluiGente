@@ -27,7 +27,7 @@ export function DeleteModuleButton({
     setLoading(true)
     const supabase = createClient()
 
-    // Remove arquivos de storage das pílulas de vídeo e PDF antes de deletar o módulo
+    // Remove arquivos do R2 das pílulas de vídeo e PDF antes de deletar o módulo
     const { data: pills } = await supabase
       .from('pills')
       .select('content_url, type')
@@ -35,9 +35,13 @@ export function DeleteModuleButton({
       .in('type', ['video', 'pdf'])
 
     if (pills && pills.length > 0) {
-      const paths = pills.filter((p) => p.content_url).map((p) => p.content_url as string)
-      if (paths.length > 0) {
-        await supabase.storage.from('content').remove(paths)
+      const keys = pills.filter((p) => p.content_url).map((p) => p.content_url as string)
+      if (keys.length > 0) {
+        await fetch('/api/storage/delete', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ keys }),
+        })
       }
     }
 

@@ -2,6 +2,7 @@ import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
 import { getCurrentUser } from '@/lib/auth'
+import { getDownloadUrl } from '@/lib/r2'
 import { MarkCompleteButton } from '@/components/player/MarkCompleteButton'
 import { VideoPlayer } from '@/components/player/VideoPlayer'
 import { QuizPlayer } from '@/components/player/QuizPlayer'
@@ -48,13 +49,10 @@ export default async function PillViewerPage({
 
   const alreadyDone = progress?.completed ?? false
 
-  // Vídeo ou PDF: gera signed URL temporária para o arquivo no Storage
+  // Vídeo ou PDF: gera URL assinada temporária para o arquivo no R2
   let fileUrl: string | null = null
   if ((p.type === 'video' || p.type === 'pdf') && p.content_url) {
-    const { data: signed } = await supabase.storage
-      .from('content')
-      .createSignedUrl(p.content_url, 3600)
-    fileUrl = signed?.signedUrl ?? null
+    fileUrl = await getDownloadUrl(p.content_url, 3600)
   }
 
   // Quiz: busca as perguntas (sem revelar a resposta correta) + nota anterior

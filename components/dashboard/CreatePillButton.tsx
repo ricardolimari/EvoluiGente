@@ -54,22 +54,36 @@ export function CreatePillButton({
         return
       }
     } else {
-      // Vídeo ou PDF: faz upload para o Storage e salva o caminho em content_url
+      // Vídeo ou PDF: faz upload direto para o Cloudflare R2 via URL pré-assinada
       if (!file) {
         setError('Selecione um arquivo.')
         setLoading(false)
         return
       }
 
-      const safeName = file.name.replace(/[^a-zA-Z0-9.\-_]/g, '_')
-      const path = `${companyId}/${trailId}/${crypto.randomUUID()}-${safeName}`
+      const urlRes = await fetch('/api/storage/upload-url', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ fileName: file.name, contentType: file.type, trailId }),
+      })
+      const urlData = await urlRes.json()
 
-      const { error: uploadError } = await supabase.storage
-        .from('content')
-        .upload(path, file, { contentType: file.type })
+      if (!urlRes.ok) {
+        setError(urlData.error ?? 'Erro ao preparar o upload.')
+        setLoading(false)
+        return
+      }
 
-      if (uploadError) {
-        setError(`Erro no upload: ${uploadError.message}`)
+      const { uploadUrl, key } = urlData as { uploadUrl: string; key: string }
+
+      const putRes = await fetch(uploadUrl, {
+        method: 'PUT',
+        headers: { 'Content-Type': file.type },
+        body: file,
+      })
+
+      if (!putRes.ok) {
+        setError('Erro no upload do arquivo.')
         setLoading(false)
         return
       }
@@ -78,14 +92,18 @@ export function CreatePillButton({
         module_id: moduleId,
         title: title.trim(),
         type,
-        content_url: path,
+        content_url: key,
         order_index: nextIndex,
         ...(type === 'video' && durationMin ? { duration_sec: Math.round(parseFloat(durationMin) * 60) } : {}),
       })
 
       if (insertError) {
         // desfaz o upload se não conseguiu registrar a pílula
-        await supabase.storage.from('content').remove([path])
+        await fetch('/api/storage/delete', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ keys: [key] }),
+        })
         setError('Erro ao criar pílula. Tente novamente.')
         setLoading(false)
         return

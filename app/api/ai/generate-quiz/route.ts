@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server'
 import Anthropic from '@anthropic-ai/sdk'
 import { createClient } from '@/lib/supabase/server'
 import { createAdminClient } from '@/lib/supabase/admin'
+import { getDownloadUrl } from '@/lib/r2'
 
 type GeneratedQuestion = {
   question: string
@@ -88,15 +89,9 @@ export async function POST(request: Request) {
         { type: 'text', text: promptText },
       ]
     } else if (pill.type === 'pdf' && pill.content_url) {
-      const { data: signedData } = await admin.storage
-        .from('content')
-        .createSignedUrl(pill.content_url, 60)
+      const signedUrl = await getDownloadUrl(pill.content_url, 60)
 
-      if (!signedData?.signedUrl) {
-        return NextResponse.json({ error: 'Não foi possível acessar o PDF.' }, { status: 500 })
-      }
-
-      const pdfResponse = await fetch(signedData.signedUrl)
+      const pdfResponse = await fetch(signedUrl)
       if (!pdfResponse.ok) {
         return NextResponse.json({ error: 'Erro ao baixar o PDF.' }, { status: 500 })
       }

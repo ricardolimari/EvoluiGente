@@ -24,9 +24,13 @@ export function DeletePillButton({
     setLoading(true)
     const supabase = createClient()
 
-    // Se for vídeo, remove o arquivo do Storage antes
-    if (pillType === 'video' && contentUrl) {
-      await supabase.storage.from('content').remove([contentUrl])
+    // Se for vídeo ou PDF, remove o arquivo do R2 antes
+    if ((pillType === 'video' || pillType === 'pdf') && contentUrl) {
+      await fetch('/api/storage/delete', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ keys: [contentUrl] }),
+      })
     }
 
     const { error } = await supabase.from('pills').delete().eq('id', pillId)
