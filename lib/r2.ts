@@ -1,6 +1,11 @@
 import { S3Client, PutObjectCommand, GetObjectCommand, DeleteObjectsCommand } from '@aws-sdk/client-s3'
 import { getSignedUrl } from '@aws-sdk/s3-request-presigner'
 
+/** Remove BOM e espaços que às vezes contaminam variáveis de ambiente copiadas via terminal. */
+function clean(value: string | undefined): string {
+  return (value ?? '').replace(/^﻿/, '').trim()
+}
+
 /**
  * Cliente S3 apontando para o Cloudflare R2.
  * USAR APENAS no servidor — as credenciais nunca podem chegar ao navegador.
@@ -8,15 +13,15 @@ import { getSignedUrl } from '@aws-sdk/s3-request-presigner'
 function getR2Client() {
   return new S3Client({
     region: 'auto',
-    endpoint: `https://${process.env.R2_ACCOUNT_ID}.r2.cloudflarestorage.com`,
+    endpoint: `https://${clean(process.env.R2_ACCOUNT_ID)}.r2.cloudflarestorage.com`,
     credentials: {
-      accessKeyId: process.env.R2_ACCESS_KEY_ID!,
-      secretAccessKey: process.env.R2_SECRET_ACCESS_KEY!,
+      accessKeyId: clean(process.env.R2_ACCESS_KEY_ID),
+      secretAccessKey: clean(process.env.R2_SECRET_ACCESS_KEY),
     },
   })
 }
 
-const BUCKET = () => process.env.R2_BUCKET_NAME!
+const BUCKET = () => clean(process.env.R2_BUCKET_NAME)
 
 /** Gera uma URL assinada para upload direto do navegador (PUT), válida por poucos minutos. */
 export async function getUploadUrl(key: string, contentType: string): Promise<string> {
