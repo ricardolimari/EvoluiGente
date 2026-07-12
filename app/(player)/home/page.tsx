@@ -15,7 +15,8 @@ export default async function CollaboratorHome() {
     .from('enrollments')
     .select('*, trails(*, modules(pills(id)))')
     .eq('user_id', user!.id)
-    .order('created_at', { ascending: false })
+    .order('order_index', { foreignTable: 'trails', ascending: true })
+    .order('created_at', { foreignTable: 'trails', ascending: false })
 
   const list = (enrollments ?? []) as EnrollmentWithTrail[]
 
