@@ -70,7 +70,7 @@ export function PillsList({
 
   return (
     <ul className="mt-3 space-y-2">
-      {pills.map((pill) => {
+      {pills.map((pill, idx) => {
         const isDragging = dragId === pill.id
         return (
           <li
@@ -85,6 +85,7 @@ export function PillsList({
             } ${saving ? 'pointer-events-none' : ''}`}
           >
             <span className="text-gray-300 select-none" title="Arraste para reordenar">⠿</span>
+            <span className="text-xs text-gray-400 font-medium w-4 text-right">{idx + 1}.</span>
             <span>{PILL_ICON[pill.type] ?? '📄'}</span>
             <span className="flex-1">{pill.title}</span>
             {pill.type === 'quiz' && (

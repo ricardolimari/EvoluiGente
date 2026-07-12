@@ -142,7 +142,7 @@ export default async function CollaboratorTrailPage({
               {idx + 1}. {module.title}
             </h3>
             <ul className="mt-3 space-y-2">
-              {module.pills.map((pill) => {
+              {module.pills.map((pill, pillIdx) => {
                 const isDone = completedPillIds.has(pill.id)
                 return (
                   <li key={pill.id}>
@@ -153,6 +153,7 @@ export default async function CollaboratorTrailPage({
                       <span className={isDone ? 'text-green-600' : 'text-gray-300'}>
                         {isDone ? '✓' : '○'}
                       </span>
+                      <span className="text-xs text-gray-400 font-medium w-4 text-right">{pillIdx + 1}.</span>
                       <span>{PILL_ICON[pill.type] ?? '📄'}</span>
                       <span className={isDone ? 'text-gray-500 line-through' : 'text-gray-800'}>
                         {pill.title}
