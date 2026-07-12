@@ -18,10 +18,19 @@ export function VideoPlayer({
   alreadyDone: boolean
 }) {
   const router  = useRouter()
+  const videoRef = useRef<HTMLVideoElement>(null)
   const savingRef = useRef(false)
   const [done, setDone]     = useState(alreadyDone)
   const [error, setError]   = useState<string | null>(null)
   const [xpNote, setXpNote] = useState<{ xp: number; badges: string[] } | null>(null)
+  const [speed, setSpeed]   = useState(1)
+
+  const SPEEDS = [0.5, 0.75, 1, 1.25, 1.5, 2]
+
+  function handleSpeedChange(rate: number) {
+    setSpeed(rate)
+    if (videoRef.current) videoRef.current.playbackRate = rate
+  }
 
   async function markComplete() {
     if (savingRef.current || done) return
@@ -59,14 +68,33 @@ export function VideoPlayer({
       <div>
         <div className="bg-black rounded-xl overflow-hidden">
           <video
+            ref={videoRef}
             src={src}
             controls
             controlsList="nodownload noremoteplayback"
             disablePictureInPicture
             onContextMenu={(e) => e.preventDefault()}
             onTimeUpdate={handleTimeUpdate}
+            onLoadedMetadata={() => { if (videoRef.current) videoRef.current.playbackRate = speed }}
             className="w-full max-h-[70vh]"
           />
+        </div>
+
+        <div className="mt-2 flex items-center gap-1.5">
+          <span className="text-xs text-gray-400 mr-1">Velocidade:</span>
+          {SPEEDS.map((s) => (
+            <button
+              key={s}
+              onClick={() => handleSpeedChange(s)}
+              className={`text-xs font-medium px-2 py-1 rounded-md transition-colors ${
+                speed === s
+                  ? 'bg-[var(--color-primary)] text-white'
+                  : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
+              }`}
+            >
+              {s}x
+            </button>
+          ))}
         </div>
 
         <div className="mt-4 flex items-center justify-end gap-3">
