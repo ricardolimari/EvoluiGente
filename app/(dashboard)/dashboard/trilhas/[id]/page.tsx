@@ -6,21 +6,14 @@ import { CreateModuleButton } from '@/components/dashboard/CreateModuleButton'
 import { CreatePillButton } from '@/components/dashboard/CreatePillButton'
 import { PublishTrailButton } from '@/components/dashboard/PublishTrailButton'
 import { DeleteTrailButton } from '@/components/dashboard/DeleteTrailButton'
-import { DeletePillButton } from '@/components/dashboard/DeletePillButton'
 import { DeleteModuleButton } from '@/components/dashboard/DeleteModuleButton'
 import { EditModuleButton } from '@/components/dashboard/EditModuleButton'
+import { PillsList } from '@/components/dashboard/PillsList'
 import type { Trail, Module, Pill } from '@/lib/types'
 
 type PillWithQuiz = Pill & { quiz_questions: { id: string }[] }
 type ModuleWithPills = Module & { pills: PillWithQuiz[] }
 type TrailWithContent = Trail & { modules: ModuleWithPills[] }
-
-const PILL_ICON: Record<string, string> = {
-  text: '📄',
-  video: '🎬',
-  quiz: '❓',
-  pdf: '📎',
-}
 
 const STATUS_LABEL: Record<string, { text: string; className: string }> = {
   draft: { text: 'Rascunho', className: 'bg-gray-100 text-gray-600' },
@@ -120,30 +113,7 @@ export default async function TrailDetailPage({
                 ⚠ Módulo vazio — adicione ao menos uma pílula para poder publicar a trilha.
               </p>
             ) : (
-              <ul className="mt-3 space-y-2">
-                {module.pills.map((pill) => (
-                  <li
-                    key={pill.id}
-                    className="flex items-center gap-2 text-sm text-gray-700 bg-gray-50 rounded-lg px-3 py-2"
-                  >
-                    <span>{PILL_ICON[pill.type] ?? '📄'}</span>
-                    <span className="flex-1">{pill.title}</span>
-                    {pill.type === 'quiz' && (
-                      <Link
-                        href={`/dashboard/trilhas/${t.id}/quiz/${pill.id}`}
-                        className="text-[var(--color-primary)] text-xs font-medium hover:underline"
-                      >
-                        Perguntas ({pill.quiz_questions?.length ?? 0})
-                      </Link>
-                    )}
-                    <DeletePillButton
-                      pillId={pill.id}
-                      pillType={pill.type}
-                      contentUrl={pill.content_url}
-                    />
-                  </li>
-                ))}
-              </ul>
+              <PillsList moduleId={module.id} trailId={t.id} initialPills={module.pills} />
             )}
           </div>
         ))}
