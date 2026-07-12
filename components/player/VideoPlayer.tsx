@@ -61,6 +61,9 @@ export function VideoPlayer({
           <video
             src={src}
             controls
+            controlsList="nodownload noremoteplayback"
+            disablePictureInPicture
+            onContextMenu={(e) => e.preventDefault()}
             onTimeUpdate={handleTimeUpdate}
             className="w-full max-h-[70vh]"
           />
