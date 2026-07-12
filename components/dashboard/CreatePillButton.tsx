@@ -76,14 +76,20 @@ export function CreatePillButton({
 
       const { uploadUrl, key } = urlData as { uploadUrl: string; key: string }
 
-      const putRes = await fetch(uploadUrl, {
-        method: 'PUT',
-        headers: { 'Content-Type': file.type },
-        body: file,
-      })
+      try {
+        const putRes = await fetch(uploadUrl, {
+          method: 'PUT',
+          headers: { 'Content-Type': file.type },
+          body: file,
+        })
 
-      if (!putRes.ok) {
-        setError('Erro no upload do arquivo.')
+        if (!putRes.ok) {
+          setError('Erro no upload do arquivo.')
+          setLoading(false)
+          return
+        }
+      } catch {
+        setError('Erro de conexão durante o upload. Verifique o CORS do bucket R2 ou tente novamente.')
         setLoading(false)
         return
       }
