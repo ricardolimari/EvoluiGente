@@ -16,7 +16,8 @@ export default async function Home() {
       {/* Nav */}
       <nav className="border-b border-gray-100 bg-white/80 backdrop-blur-sm sticky top-0 z-10">
         <div className="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between">
-          <span className="text-xl font-bold text-indigo-600">EvoluiGente</span>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/logo.png" alt="EvoluiGente" className="h-9 w-auto" />
           <div className="flex items-center gap-3">
             <Link href="/login" className="text-sm text-gray-600 hover:text-gray-900 font-medium px-3 py-1.5">
               Entrar
@@ -206,7 +207,8 @@ export default async function Home() {
       {/* Footer */}
       <footer className="border-t border-gray-100 py-8">
         <div className="max-w-6xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-4">
-          <span className="text-sm font-bold text-indigo-600">EvoluiGente</span>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/logo.png" alt="EvoluiGente" className="h-6 w-auto" />
           <p className="text-xs text-gray-400">© {new Date().getFullYear()} EvoluiGente. Todos os direitos reservados.</p>
           <div className="flex gap-4 text-xs text-gray-400">
             <Link href="/login" className="hover:text-gray-600">Entrar</Link>

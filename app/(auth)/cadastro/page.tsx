@@ -55,7 +55,8 @@ export default function CadastroPage() {
     <div className="min-h-screen bg-gray-50 flex items-center justify-center px-4 py-10">
       <div className="w-full max-w-md">
         <div className="text-center mb-8">
-          <h1 className="text-3xl font-bold text-gray-900">EvoluiGente</h1>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/logo.png" alt="EvoluiGente" className="h-12 w-auto mx-auto" />
           <p className="text-gray-500 mt-2">Crie a plataforma de treinamentos da sua empresa</p>
         </div>
 
