@@ -95,7 +95,8 @@ export async function DELETE(
   const { error } = await admin.from('companies').delete().eq('id', id)
 
   if (error) {
-    return NextResponse.json({ error: 'Erro ao excluir empresa.' }, { status: 500 })
+    console.error('Erro ao excluir empresa:', error)
+    return NextResponse.json({ error: `Erro ao excluir empresa: ${error.message}` }, { status: 500 })
   }
 
   return NextResponse.json({ ok: true })
