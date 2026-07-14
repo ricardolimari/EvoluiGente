@@ -57,8 +57,10 @@ export default function LoginPage() {
 
         {/* Logo / Título */}
         <div className="text-center mb-8">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/logo.png" alt="EvoluiGente" className="h-12 w-auto mx-auto" />
+          <Link href="/">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/logo.png" alt="EvoluiGente" className="h-12 w-auto mx-auto" />
+          </Link>
           <p className="text-gray-500 mt-2">Acesse sua plataforma de treinamentos</p>
         </div>
 
