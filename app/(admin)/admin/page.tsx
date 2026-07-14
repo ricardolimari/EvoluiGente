@@ -2,6 +2,7 @@ import Link from 'next/link'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { CreateCompanyButton } from '@/components/admin/CreateCompanyButton'
 import { EditCompanyButton } from '@/components/admin/EditCompanyButton'
+import { DeleteCompanyButton } from '@/components/admin/DeleteCompanyButton'
 
 const PLAN_LABEL: Record<string, string> = {
   starter: 'Starter',
@@ -110,7 +111,10 @@ export default async function AdminPage() {
                       {new Date(c.created_at).toLocaleDateString('pt-BR')}
                     </td>
                     <td className="px-5 py-3 text-right">
-                      <EditCompanyButton company={c} />
+                      <div className="flex items-center justify-end gap-1">
+                        <EditCompanyButton company={c} />
+                        <DeleteCompanyButton companyId={c.id} companyName={c.name} />
+                      </div>
                     </td>
                   </tr>
                 )
