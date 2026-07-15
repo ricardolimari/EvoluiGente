@@ -23,9 +23,24 @@ export default function RedefinirSenhaPage() {
       supabase.auth.exchangeCodeForSession(code).then(({ error }) => {
         if (!error) setReady(true)
       })
+      return
     }
 
-    // Fluxo implícito: o Supabase redireciona com "#access_token=...&type=recovery" no hash
+    // Fluxo implícito: o Supabase redireciona com "#access_token=...&refresh_token=...&type=recovery"
+    // no hash. Como o cliente é configurado para PKCE por padrão (@supabase/ssr), a detecção
+    // automática não dispara o evento — processamos o hash manualmente e criamos a sessão direto.
+    const hashParams = new URLSearchParams(window.location.hash.replace(/^#/, ''))
+    const accessToken = hashParams.get('access_token')
+    const refreshToken = hashParams.get('refresh_token')
+
+    if (accessToken && refreshToken) {
+      supabase.auth.setSession({ access_token: accessToken, refresh_token: refreshToken }).then(({ error }) => {
+        if (!error) setReady(true)
+      })
+      return
+    }
+
+    // Fallback: caso a sessão já tenha sido processada por algum outro mecanismo
     const { data: listener } = supabase.auth.onAuthStateChange((event) => {
       if (event === 'PASSWORD_RECOVERY' || event === 'SIGNED_IN') {
         setReady(true)
