@@ -120,7 +120,7 @@ export function BrandConfigForm({
                 type="color"
                 value={primary}
                 onChange={(e) => setPrimary(e.target.value)}
-                className="h-9 w-12 rounded border border-gray-300 cursor-pointer"
+                className="h-9 w-12 flex-shrink-0 rounded border border-gray-300 cursor-pointer"
               />
               <input
                 type="text"
@@ -137,7 +137,7 @@ export function BrandConfigForm({
                 type="color"
                 value={secondary}
                 onChange={(e) => setSecondary(e.target.value)}
-                className="h-9 w-12 rounded border border-gray-300 cursor-pointer"
+                className="h-9 w-12 flex-shrink-0 rounded border border-gray-300 cursor-pointer"
               />
               <input
                 type="text"
