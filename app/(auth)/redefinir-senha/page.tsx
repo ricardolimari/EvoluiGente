@@ -15,13 +15,24 @@ export default function RedefinirSenhaPage() {
   const [done, setDone] = useState(false)
 
   useEffect(() => {
-    // O Supabase processa o token do hash e estabelece a sessão automaticamente
     const supabase = createClient()
-    supabase.auth.onAuthStateChange((event) => {
-      if (event === 'PASSWORD_RECOVERY') {
+
+    // Fluxo PKCE: o Supabase redireciona com "?code=..." na URL
+    const code = new URLSearchParams(window.location.search).get('code')
+    if (code) {
+      supabase.auth.exchangeCodeForSession(code).then(({ error }) => {
+        if (!error) setReady(true)
+      })
+    }
+
+    // Fluxo implícito: o Supabase redireciona com "#access_token=...&type=recovery" no hash
+    const { data: listener } = supabase.auth.onAuthStateChange((event) => {
+      if (event === 'PASSWORD_RECOVERY' || event === 'SIGNED_IN') {
         setReady(true)
       }
     })
+
+    return () => listener.subscription.unsubscribe()
   }, [])
 
   async function handleSubmit(e: React.FormEvent) {
