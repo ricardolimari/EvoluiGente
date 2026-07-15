@@ -31,3 +31,27 @@ export function welcomeCollaboratorEmail({
 </div>
 `
 }
+
+export function passwordResetEmail({
+  resetUrl,
+  platformName,
+}: {
+  resetUrl: string
+  platformName: string
+}) {
+  return `
+<div style="font-family: -apple-system, Arial, sans-serif; max-width: 480px; margin: 0 auto; padding: 32px 24px; color: #1f2937;">
+  <h1 style="font-size: 20px; margin: 0 0 16px;">Redefinir senha</h1>
+  <p style="font-size: 14px; line-height: 1.6; color: #4b5563;">
+    Recebemos uma solicitação para redefinir a senha da sua conta em <strong>${platformName}</strong>.
+    Clique no botão abaixo para criar uma nova senha:
+  </p>
+  <a href="${resetUrl}" style="display: inline-block; background: #1D4E8F; color: #ffffff; text-decoration: none; font-size: 14px; font-weight: 600; padding: 10px 20px; border-radius: 8px; margin: 12px 0;">
+    Criar nova senha
+  </a>
+  <p style="font-size: 12px; color: #9ca3af; margin-top: 24px;">
+    O link expira em 1 hora. Se você não solicitou essa alteração, pode ignorar este e-mail com segurança.
+  </p>
+</div>
+`
+}

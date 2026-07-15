@@ -2,7 +2,6 @@
 
 import { useState } from 'react'
 import Link from 'next/link'
-import { createClient } from '@/lib/supabase/client'
 
 export default function RecuperarSenhaPage() {
   const [email, setEmail] = useState('')
@@ -15,13 +14,14 @@ export default function RecuperarSenhaPage() {
     setLoading(true)
     setError(null)
 
-    const supabase = createClient()
-    const { error: resetErr } = await supabase.auth.resetPasswordForEmail(email.trim().toLowerCase(), {
-      redirectTo: `${window.location.origin}/redefinir-senha`,
+    const res = await fetch('/api/auth/forgot-password', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email: email.trim().toLowerCase() }),
     })
 
-    if (resetErr) {
-      setError('Erro ao enviar o e-mail. Verifique o endereço e tente novamente.')
+    if (!res.ok) {
+      setError('Erro ao enviar o e-mail. Tente novamente.')
       setLoading(false)
       return
     }
