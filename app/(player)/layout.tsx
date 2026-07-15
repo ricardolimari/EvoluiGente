@@ -1,9 +1,8 @@
-import Link from 'next/link'
 import { redirect } from 'next/navigation'
 import { getCurrentUser } from '@/lib/auth'
 import { getBrandConfig } from '@/lib/brand'
-import { LogoutButton } from '@/components/dashboard/LogoutButton'
 import { ImpersonationBanner } from '@/components/ImpersonationBanner'
+import { PlayerHeaderNav } from '@/components/player/PlayerHeaderNav'
 
 export default async function PlayerLayout({
   children,
@@ -29,28 +28,23 @@ export default async function PlayerLayout({
     >
       <ImpersonationBanner />
       <header className="h-16 bg-white border-b border-gray-100">
-        <div className="max-w-3xl mx-auto h-full flex items-center justify-between px-4">
+        <div className="max-w-3xl mx-auto h-full flex items-center justify-between gap-3 px-4">
           {brand.logo_url ? (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={brand.logo_url} alt={brand.platform_name} className="h-8 w-auto max-w-[160px] object-contain" />
+            <img
+              src={brand.logo_url}
+              alt={brand.platform_name}
+              className="h-7 sm:h-8 w-auto max-w-[110px] sm:max-w-[160px] object-contain flex-shrink-0"
+            />
           ) : (
-            <span className="text-lg font-bold" style={{ color: 'var(--color-primary)' }}>
+            <span
+              className="text-base sm:text-lg font-bold truncate"
+              style={{ color: 'var(--color-primary)' }}
+            >
               {brand.platform_name}
             </span>
           )}
-          <div className="flex items-center gap-4">
-            <Link href="/home" className="text-sm text-gray-600 hover:text-gray-900">
-              Início
-            </Link>
-            <Link href="/certificados" className="text-sm text-gray-600 hover:text-gray-900">
-              Certificados
-            </Link>
-            <span className="text-sm text-gray-400">|</span>
-            <Link href="/perfil" className="text-sm text-gray-600 hover:text-gray-900">
-              {user.full_name}
-            </Link>
-            <LogoutButton />
-          </div>
+          <PlayerHeaderNav userName={user.full_name} />
         </div>
       </header>
       {/* Faixa de acento com a cor secundária da marca */}
