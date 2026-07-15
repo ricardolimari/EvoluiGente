@@ -67,7 +67,7 @@ export function InviteCollaboratorButton({
                 <div className="text-3xl mb-2">✅</div>
                 <h2 className="text-lg font-semibold text-gray-900">Colaborador criado!</h2>
                 <p className="text-sm text-gray-500 mt-2">
-                  Informe ao colaborador o e-mail e a senha para o primeiro acesso.
+                  Enviamos um e-mail para ele com o e-mail e a senha de acesso.
                 </p>
                 <button
                   onClick={() => setOpen(false)}

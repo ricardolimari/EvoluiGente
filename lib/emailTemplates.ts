@@ -1,0 +1,33 @@
+export function welcomeCollaboratorEmail({
+  fullName,
+  email,
+  password,
+  platformName,
+  loginUrl,
+}: {
+  fullName: string
+  email: string
+  password: string
+  platformName: string
+  loginUrl: string
+}) {
+  return `
+<div style="font-family: -apple-system, Arial, sans-serif; max-width: 480px; margin: 0 auto; padding: 32px 24px; color: #1f2937;">
+  <h1 style="font-size: 20px; margin: 0 0 16px;">Bem-vindo(a), ${fullName}!</h1>
+  <p style="font-size: 14px; line-height: 1.6; color: #4b5563;">
+    Você foi cadastrado(a) na plataforma de treinamentos <strong>${platformName}</strong>.
+    Use os dados abaixo para acessar pela primeira vez:
+  </p>
+  <div style="background: #f9fafb; border: 1px solid #e5e7eb; border-radius: 8px; padding: 16px; margin: 20px 0;">
+    <p style="font-size: 13px; margin: 0 0 8px;"><strong>E-mail:</strong> ${email}</p>
+    <p style="font-size: 13px; margin: 0;"><strong>Senha temporária:</strong> ${password}</p>
+  </div>
+  <a href="${loginUrl}" style="display: inline-block; background: #1D4E8F; color: #ffffff; text-decoration: none; font-size: 14px; font-weight: 600; padding: 10px 20px; border-radius: 8px;">
+    Acessar plataforma
+  </a>
+  <p style="font-size: 12px; color: #9ca3af; margin-top: 24px;">
+    Recomendamos trocar a senha após o primeiro acesso, em "Meu perfil".
+  </p>
+</div>
+`
+}

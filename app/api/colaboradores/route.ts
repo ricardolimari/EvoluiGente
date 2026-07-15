@@ -1,6 +1,8 @@
 import { NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
 import { createAdminClient } from '@/lib/supabase/admin'
+import { sendEmail } from '@/lib/resend'
+import { welcomeCollaboratorEmail } from '@/lib/emailTemplates'
 
 export async function POST(request: Request) {
   const supabase = await createClient()
@@ -87,6 +89,29 @@ export async function POST(request: Request) {
       { error: 'Erro ao salvar o perfil. Tente novamente.' },
       { status: 400 }
     )
+  }
+
+  // Envia e-mail de boas-vindas com as credenciais (best-effort, não bloqueia o cadastro se falhar)
+  try {
+    const { data: brand } = await admin
+      .from('brand_configs')
+      .select('platform_name')
+      .eq('company_id', caller.company_id)
+      .maybeSingle()
+
+    await sendEmail({
+      to: email,
+      subject: `Seu acesso à plataforma ${brand?.platform_name ?? 'EvoluiGente'}`,
+      html: welcomeCollaboratorEmail({
+        fullName,
+        email,
+        password,
+        platformName: brand?.platform_name ?? 'EvoluiGente',
+        loginUrl: `${process.env.NEXT_PUBLIC_APP_URL ?? 'https://evoluigente.vercel.app'}/login`,
+      }),
+    })
+  } catch (emailError) {
+    console.error('Erro ao enviar e-mail de boas-vindas:', emailError)
   }
 
   return NextResponse.json({ ok: true })
