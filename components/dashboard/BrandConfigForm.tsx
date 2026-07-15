@@ -84,7 +84,7 @@ export function BrandConfigForm({
   }
 
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+    <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
       {/* Formulário */}
       <form onSubmit={handleSave} className="bg-white rounded-xl border border-gray-100 p-6 space-y-5">
         <div>
@@ -112,7 +112,7 @@ export function BrandConfigForm({
           </p>
         </div>
 
-        <div className="flex gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div className="flex-1">
             <label className="block text-sm font-medium text-gray-700 mb-1">Cor primária</label>
             <div className="flex items-center gap-2">
