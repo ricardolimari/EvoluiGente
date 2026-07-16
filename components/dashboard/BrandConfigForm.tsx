@@ -113,9 +113,9 @@ export function BrandConfigForm({
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div className="flex-1">
+          <div className="min-w-0">
             <label className="block text-sm font-medium text-gray-700 mb-1">Cor primária</label>
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2 min-w-0">
               <input
                 type="color"
                 value={primary}
@@ -126,13 +126,13 @@ export function BrandConfigForm({
                 type="text"
                 value={primary}
                 onChange={(e) => setPrimary(e.target.value)}
-                className="flex-1 border border-gray-300 rounded-lg px-3 py-2 text-sm uppercase focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                className="flex-1 min-w-0 border border-gray-300 rounded-lg px-3 py-2 text-sm uppercase focus:outline-none focus:ring-2 focus:ring-indigo-500"
               />
             </div>
           </div>
-          <div className="flex-1">
+          <div className="min-w-0">
             <label className="block text-sm font-medium text-gray-700 mb-1">Cor secundária</label>
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2 min-w-0">
               <input
                 type="color"
                 value={secondary}
@@ -143,7 +143,7 @@ export function BrandConfigForm({
                 type="text"
                 value={secondary}
                 onChange={(e) => setSecondary(e.target.value)}
-                className="flex-1 border border-gray-300 rounded-lg px-3 py-2 text-sm uppercase focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                className="flex-1 min-w-0 border border-gray-300 rounded-lg px-3 py-2 text-sm uppercase focus:outline-none focus:ring-2 focus:ring-indigo-500"
               />
             </div>
           </div>
