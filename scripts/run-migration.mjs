@@ -27,7 +27,8 @@ try {
   await client.query(sql)
   console.log(`Migration aplicada com sucesso: ${migrationFile}`)
 } catch (err) {
-  console.error('Erro ao aplicar migration:', err.message)
+  console.error('Erro ao aplicar migration:', err.message || err.code || err)
+  console.error(err)
   process.exit(1)
 } finally {
   await client.end()
