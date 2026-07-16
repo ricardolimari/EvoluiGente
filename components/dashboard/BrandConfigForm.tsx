@@ -126,7 +126,7 @@ export function BrandConfigForm({
                 type="text"
                 value={primary}
                 onChange={(e) => setPrimary(e.target.value)}
-                className="flex-1 min-w-0 border border-gray-300 rounded-lg px-3 py-2 text-sm uppercase focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                className="flex-1 min-w-0 border border-gray-300 rounded-lg px-2 py-2 text-xs uppercase focus:outline-none focus:ring-2 focus:ring-indigo-500"
               />
             </div>
           </div>
@@ -143,7 +143,7 @@ export function BrandConfigForm({
                 type="text"
                 value={secondary}
                 onChange={(e) => setSecondary(e.target.value)}
-                className="flex-1 min-w-0 border border-gray-300 rounded-lg px-3 py-2 text-sm uppercase focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                className="flex-1 min-w-0 border border-gray-300 rounded-lg px-2 py-2 text-xs uppercase focus:outline-none focus:ring-2 focus:ring-indigo-500"
               />
             </div>
           </div>
