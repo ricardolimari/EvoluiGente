@@ -76,6 +76,12 @@ export function BrandConfigForm({
       return
     }
 
+    // 3) Sincroniza o nome da empresa (exibido no painel do Super Admin) com o nome da plataforma
+    await supabase
+      .from('companies')
+      .update({ name: platformName.trim() || 'Minha Plataforma' })
+      .eq('id', companyId)
+
     setLogoUrl(finalLogoUrl)
     setLogoFile(null)
     setMessage({ type: 'ok', text: 'Configurações salvas! As mudanças aparecem ao recarregar.' })
