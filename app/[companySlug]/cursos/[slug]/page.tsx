@@ -1,5 +1,5 @@
 import { notFound } from 'next/navigation'
-import { createClient } from '@/lib/supabase/server'
+import { createAdminClient } from '@/lib/supabase/admin'
 import { BuyButton } from '@/components/store/BuyButton'
 import type { Trail } from '@/lib/types'
 
@@ -10,22 +10,29 @@ function formatPrice(cents: number, currency: string) {
 export default async function CursoPage({
   params,
 }: {
-  params: Promise<{ slug: string }>
+  params: Promise<{ companySlug: string; slug: string }>
 }) {
-  const { slug } = await params
-  const supabase = await createClient()
+  const { companySlug, slug } = await params
+  const admin = createAdminClient()
 
-  const { data: trail } = await supabase
+  const { data: trail } = await admin
     .from('trails')
-    .select('id, title, description, cover_url, price_cents, currency, slug, company_id, modules(id, pills(id))')
+    .select(
+      'id, title, description, cover_url, price_cents, currency, slug, company_id, modules(id, pills(id)), companies!inner(slug, name)'
+    )
     .eq('slug', slug)
     .eq('is_public_for_sale', true)
     .eq('status', 'published')
+    .eq('companies.slug', companySlug)
     .maybeSingle()
 
   if (!trail) notFound()
 
-  const t = trail as Trail & { modules: { id: string; pills: { id: string }[] }[] }
+  type TrailWithCompany = Trail & {
+    modules: { id: string; pills: { id: string }[] }[]
+    companies: { slug: string; name: string }
+  }
+  const t = trail as unknown as TrailWithCompany
   const totalPills = (t.modules ?? []).reduce((sum, m) => sum + (m.pills?.length ?? 0), 0)
 
   return (
@@ -36,7 +43,8 @@ export default async function CursoPage({
           <img src={t.cover_url} alt={t.title} className="w-full h-56 object-cover rounded-2xl mb-8" />
         )}
 
-        <h1 className="text-3xl font-bold text-gray-900">{t.title}</h1>
+        <p className="text-sm font-medium text-indigo-600">{t.companies.name}</p>
+        <h1 className="text-3xl font-bold text-gray-900 mt-1">{t.title}</h1>
         <p className="text-gray-600 mt-3 leading-relaxed whitespace-pre-wrap">
           {t.description || 'Sem descrição.'}
         </p>

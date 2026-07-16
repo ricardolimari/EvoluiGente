@@ -42,6 +42,12 @@ export default async function TrailDetailPage({
 
   const t = trail as TrailWithContent
 
+  const { data: company } = await supabase
+    .from('companies')
+    .select('slug')
+    .eq('id', user!.company_id)
+    .single()
+
   // Ordena módulos e pílulas por order_index
   const modules = [...(t.modules ?? [])].sort((a, b) => a.order_index - b.order_index)
   modules.forEach((m) => {
@@ -77,6 +83,7 @@ export default async function TrailDetailPage({
 
       <EvoluiStoreCard
         trailId={t.id}
+        companySlug={company?.slug ?? ''}
         initialIsPublicForSale={t.is_public_for_sale}
         initialPriceCents={t.price_cents}
         initialSlug={t.slug}

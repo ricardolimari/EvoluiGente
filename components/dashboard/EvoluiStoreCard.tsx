@@ -6,11 +6,13 @@ import { useToast } from '@/components/ui/Toast'
 
 export function EvoluiStoreCard({
   trailId,
+  companySlug,
   initialIsPublicForSale,
   initialPriceCents,
   initialSlug,
 }: {
   trailId: string
+  companySlug: string
   initialIsPublicForSale: boolean
   initialPriceCents: number | null
   initialSlug: string | null
@@ -48,7 +50,10 @@ export function EvoluiStoreCard({
     router.refresh()
   }
 
-  const storeUrl = typeof window !== 'undefined' && slug ? `${window.location.origin}/cursos/${slug}` : ''
+  const storeUrl =
+    typeof window !== 'undefined' && slug && companySlug
+      ? `${window.location.origin}/${companySlug}/cursos/${slug}`
+      : ''
 
   return (
     <div className="bg-white rounded-xl border border-gray-100 p-5 mt-6">
