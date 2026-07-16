@@ -4,7 +4,8 @@ import { BrandConfigForm } from '@/components/dashboard/BrandConfigForm'
 
 export default async function ConfiguracoesPage() {
   const user = await getCurrentUser()
-  const brand = await getBrandConfig(user!.company_id)
+  const companyId = user!.company_id!
+  const brand = await getBrandConfig(companyId)
 
   return (
     <div className="max-w-2xl">
@@ -15,7 +16,7 @@ export default async function ConfiguracoesPage() {
 
       <div className="mt-6">
         <BrandConfigForm
-          companyId={user!.company_id}
+          companyId={companyId}
           initial={{
             platform_name: brand.platform_name,
             logo_url: brand.logo_url,

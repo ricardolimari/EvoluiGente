@@ -1,7 +1,7 @@
 import { createClient } from '@/lib/supabase/server'
 import type { BrandConfig } from '@/lib/types'
 
-const DEFAULT_BRAND: Pick<BrandConfig, 'platform_name' | 'logo_url' | 'primary_color' | 'secondary_color'> = {
+export const DEFAULT_BRAND: Pick<BrandConfig, 'platform_name' | 'logo_url' | 'primary_color' | 'secondary_color'> = {
   platform_name: 'EvoluiGente',
   logo_url: null,
   primary_color: '#6366F1',

@@ -37,10 +37,12 @@ export default async function RelatoriosPage() {
   const trailList = (trails ?? []) as TrailRow[]
   const trailIds = trailList.map((t) => t.id)
 
+  // Exclui clientes externos (Evolui Store) das metricas internas de engajamento da equipe
   const { data: enrollments } = await supabase
     .from('enrollments')
-    .select('id, user_id, trail_id, status')
+    .select('id, user_id, trail_id, status, users!inner(role)')
     .in('trail_id', trailIds.length ? trailIds : ['none'])
+    .eq('users.role', 'collaborator')
 
   const enrList = enrollments ?? []
   const enrIds = enrList.map((e) => e.id)

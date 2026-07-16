@@ -1,6 +1,7 @@
 import { redirect } from 'next/navigation'
 import { getCurrentUser } from '@/lib/auth'
-import { getBrandConfig } from '@/lib/brand'
+import { getBrandConfig, DEFAULT_BRAND } from '@/lib/brand'
+import { createClient } from '@/lib/supabase/server'
 import { ImpersonationBanner } from '@/components/ImpersonationBanner'
 import { PlayerHeaderNav } from '@/components/player/PlayerHeaderNav'
 
@@ -16,7 +17,22 @@ export default async function PlayerLayout({
   if (user.role === 'admin') redirect('/admin')
   if (user.role === 'manager') redirect('/dashboard')
 
-  const brand = await getBrandConfig(user.company_id)
+  // Cliente externo não tem company_id fixo — a marca exibida é a da
+  // empresa dona da trilha que ele comprou mais recentemente
+  let brand = DEFAULT_BRAND
+  if (user.role === 'external') {
+    const supabase = await createClient()
+    const { data: purchase } = await supabase
+      .from('external_purchases')
+      .select('company_id')
+      .eq('status', 'paid')
+      .order('paid_at', { ascending: false })
+      .limit(1)
+      .maybeSingle()
+    if (purchase?.company_id) brand = await getBrandConfig(purchase.company_id)
+  } else {
+    brand = await getBrandConfig(user.company_id!)
+  }
 
   return (
     <div

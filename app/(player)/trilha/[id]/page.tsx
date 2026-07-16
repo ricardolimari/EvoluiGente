@@ -86,7 +86,7 @@ export default async function CollaboratorTrailPage({
 
   const workloadMinutes = calcWorkloadMinutes(modules)
 
-  const brand = await getBrandConfig(user!.company_id)
+  const brand = await getBrandConfig(t.company_id)
   const { data: existingCert } = await supabase
     .from('certificates')
     .select('id')

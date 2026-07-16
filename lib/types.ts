@@ -1,4 +1,6 @@
-export type UserRole = 'admin' | 'manager' | 'collaborator'
+export type UserRole = 'admin' | 'manager' | 'collaborator' | 'external'
+export type GatewayType = 'asaas'
+export type PurchaseStatus = 'pending' | 'paid' | 'refunded'
 export type TrailStatus = 'draft' | 'published' | 'archived'
 export type PillType = 'video' | 'text' | 'quiz' | 'pdf'
 export type EnrollmentStatus = 'pending' | 'in_progress' | 'completed'
@@ -29,7 +31,7 @@ export interface BrandConfig {
 
 export interface User {
   id: string
-  company_id: string
+  company_id: string | null
   full_name: string
   email: string
   role: UserRole
@@ -64,8 +66,42 @@ export interface Trail {
   cover_url: string | null
   status: TrailStatus
   order_index: number
+  is_public_for_sale: boolean
+  price_cents: number | null
+  currency: string
+  slug: string | null
   created_at: string
   updated_at: string
+}
+
+export interface CompanyPaymentGateway {
+  id: string
+  company_id: string
+  gateway_type: GatewayType
+  credentials: { ciphertext: string }
+  webhook_secret_encrypted: string
+  active: boolean
+  created_at: string
+  updated_at: string
+}
+
+export interface ExternalCustomer {
+  id: string
+  auth_user_id: string
+  email: string
+  name: string
+  created_at: string
+}
+
+export interface ExternalPurchase {
+  id: string
+  external_customer_id: string
+  trail_id: string
+  company_id: string
+  gateway_transaction_id: string
+  status: PurchaseStatus
+  paid_at: string | null
+  created_at: string
 }
 
 export interface Module {

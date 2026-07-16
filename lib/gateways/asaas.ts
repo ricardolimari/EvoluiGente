@@ -1,0 +1,74 @@
+import type { PaymentGateway, CreateChargeParams, CreateChargeResult } from './types'
+
+const ASAAS_BASE_URL = 'https://api.asaas.com/v3'
+
+async function findOrCreateCustomer(apiKey: string, name: string, email: string): Promise<string> {
+  const searchRes = await fetch(`${ASAAS_BASE_URL}/customers?email=${encodeURIComponent(email)}`, {
+    headers: { access_token: apiKey },
+  })
+  const searchData = await searchRes.json()
+  if (searchData?.data?.[0]?.id) return searchData.data[0].id
+
+  const createRes = await fetch(`${ASAAS_BASE_URL}/customers`, {
+    method: 'POST',
+    headers: { access_token: apiKey, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ name, email }),
+  })
+  const created = await createRes.json()
+  if (!created?.id) throw new Error('Erro ao criar cliente no Asaas.')
+  return created.id
+}
+
+export const asaasGateway: PaymentGateway = {
+  async createCharge(params: CreateChargeParams): Promise<CreateChargeResult> {
+    const apiKey = params.credentials.apiKey
+    if (!apiKey) throw new Error('Credencial "apiKey" ausente para o gateway Asaas.')
+
+    const customerId = await findOrCreateCustomer(apiKey, params.customerName, params.customerEmail)
+
+    const dueDate = new Date()
+    dueDate.setDate(dueDate.getDate() + 3)
+
+    const res = await fetch(`${ASAAS_BASE_URL}/payments`, {
+      method: 'POST',
+      headers: { access_token: apiKey, 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        customer: customerId,
+        billingType: 'UNDEFINED', // comprador escolhe Pix, boleto ou cartão no checkout do Asaas
+        value: params.amountCents / 100,
+        dueDate: dueDate.toISOString().slice(0, 10),
+        description: params.description,
+        externalReference: params.externalReference,
+      }),
+    })
+
+    const data = await res.json()
+    if (!res.ok || !data?.id) {
+      throw new Error(data?.errors?.[0]?.description ?? 'Erro ao criar cobrança no Asaas.')
+    }
+
+    return { transactionId: data.id, paymentUrl: data.invoiceUrl }
+  },
+
+  verifyWebhookSignature(_rawBody: string, headers: Headers, webhookSecret: string): boolean {
+    // O Asaas envia de volta o token configurado no cadastro do webhook nesse header
+    const token = headers.get('asaas-access-token')
+    return !!token && token === webhookSecret
+  },
+
+  parseWebhookEvent(payload: unknown) {
+    const body = payload as { event?: string; payment?: { id?: string; externalReference?: string } }
+    const transactionId = body.payment?.id
+    if (!transactionId) return null
+
+    const externalReference = body.payment?.externalReference ?? null
+
+    if (body.event === 'PAYMENT_CONFIRMED' || body.event === 'PAYMENT_RECEIVED') {
+      return { transactionId, status: 'paid' as const, externalReference }
+    }
+    if (body.event === 'PAYMENT_REFUNDED') {
+      return { transactionId, status: 'refunded' as const, externalReference }
+    }
+    return { transactionId, status: 'other' as const, externalReference }
+  },
+}

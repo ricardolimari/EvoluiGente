@@ -14,9 +14,9 @@ export default async function DashboardLayout({
 
   // Proteção: só gestor/admin acessam a área do dashboard
   if (!user) redirect('/login')
-  if (user.role === 'collaborator') redirect('/home')
+  if (user.role === 'collaborator' || user.role === 'external') redirect('/home')
 
-  const brand = await getBrandConfig(user.company_id)
+  const brand = await getBrandConfig(user.company_id!)
 
   return (
     <div

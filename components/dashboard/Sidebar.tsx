@@ -11,6 +11,7 @@ const NAV_ITEMS = [
   { label: 'Colaboradores', href: '/dashboard/colaboradores', icon: '👥' },
   { label: 'Relatórios', href: '/dashboard/relatorios', icon: '📊' },
   { label: 'Plano', href: '/dashboard/plano', icon: '💳' },
+  { label: 'Evolui Store', href: '/dashboard/pagamentos', icon: '🛍️' },
   { label: 'Configurações', href: '/dashboard/configuracoes', icon: '⚙️' },
 ]
 

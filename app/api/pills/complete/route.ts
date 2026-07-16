@@ -45,16 +45,23 @@ export async function POST(request: Request) {
   }
 
   // Gamificação via admin client (função SECURITY DEFINER restrita ao service_role)
+  // Exclusiva para funcionários internos — cliente externo (Evolui Store) nunca acumula XP/badge
   const admin = createAdminClient()
-  const { data: gamification } = await admin.rpc('award_gamification', {
-    p_user_id:  user.id,
-    p_trail_id: trailId,
-    p_score:    null,
-  })
+  const { data: profile } = await admin.from('users').select('role').eq('id', user.id).single()
+
+  let gamification: { xp_gained: number; new_badges: string[] } | null = null
+  if (profile?.role !== 'external') {
+    const { data } = await admin.rpc('award_gamification', {
+      p_user_id:  user.id,
+      p_trail_id: trailId,
+      p_score:    null,
+    })
+    gamification = data
+  }
 
   return NextResponse.json({
     ok: true,
-    xp_gained:  (gamification as { xp_gained: number } | null)?.xp_gained  ?? 10,
-    new_badges: (gamification as { new_badges: string[] } | null)?.new_badges ?? [],
+    xp_gained:  gamification?.xp_gained  ?? 0,
+    new_badges: gamification?.new_badges ?? [],
   })
 }

@@ -6,7 +6,7 @@ import { getBrandConfig } from '@/lib/brand'
 export default async function DashboardPage() {
   const user = await getCurrentUser()
   const supabase = await createClient()
-  const companyId = user!.company_id
+  const companyId = user!.company_id!
 
   // Contagens simples para os cards
   const { count: collaboratorsCount } = await supabase

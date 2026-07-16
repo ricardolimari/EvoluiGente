@@ -55,3 +55,29 @@ export function passwordResetEmail({
 </div>
 `
 }
+
+export function externalPurchaseAccessEmail({
+  fullName,
+  trailTitle,
+  accessUrl,
+}: {
+  fullName: string
+  trailTitle: string
+  accessUrl: string
+}) {
+  return `
+<div style="font-family: -apple-system, Arial, sans-serif; max-width: 480px; margin: 0 auto; padding: 32px 24px; color: #1f2937;">
+  <h1 style="font-size: 20px; margin: 0 0 16px;">Pagamento confirmado, ${fullName}!</h1>
+  <p style="font-size: 14px; line-height: 1.6; color: #4b5563;">
+    Seu acesso a <strong>${trailTitle}</strong> já está liberado. Clique no botão abaixo
+    para criar sua senha e começar:
+  </p>
+  <a href="${accessUrl}" style="display: inline-block; background: #1D4E8F; color: #ffffff; text-decoration: none; font-size: 14px; font-weight: 600; padding: 10px 20px; border-radius: 8px; margin: 12px 0;">
+    Criar senha e acessar
+  </a>
+  <p style="font-size: 12px; color: #9ca3af; margin-top: 24px;">
+    O link expira em 1 hora. Se precisar de um novo, use a opção "Esqueci minha senha" na tela de login.
+  </p>
+</div>
+`
+}

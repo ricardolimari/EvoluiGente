@@ -9,6 +9,7 @@ import { DeleteTrailButton } from '@/components/dashboard/DeleteTrailButton'
 import { DeleteModuleButton } from '@/components/dashboard/DeleteModuleButton'
 import { EditModuleButton } from '@/components/dashboard/EditModuleButton'
 import { PillsList } from '@/components/dashboard/PillsList'
+import { EvoluiStoreCard } from '@/components/dashboard/EvoluiStoreCard'
 import type { Trail, Module, Pill } from '@/lib/types'
 
 type PillWithQuiz = Pill & { quiz_questions: { id: string }[] }
@@ -74,6 +75,13 @@ export default async function TrailDetailPage({
         </div>
       </div>
 
+      <EvoluiStoreCard
+        trailId={t.id}
+        initialIsPublicForSale={t.is_public_for_sale}
+        initialPriceCents={t.price_cents}
+        initialSlug={t.slug}
+      />
+
       {/* Módulos */}
       <div className="flex items-center justify-between mt-8 mb-3">
         <h2 className="text-lg font-semibold text-gray-900">Módulos</h2>
@@ -103,7 +111,7 @@ export default async function TrailDetailPage({
                   moduleId={module.id}
                   nextIndex={module.pills.length}
                   trailId={t.id}
-                  companyId={user!.company_id}
+                  companyId={user!.company_id!}
                 />
               </div>
             </div>

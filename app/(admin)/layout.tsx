@@ -13,7 +13,7 @@ export default async function AdminLayout({
   // Proteção: área exclusiva do super admin
   if (!user) redirect('/login')
   if (user.role === 'manager') redirect('/dashboard')
-  if (user.role === 'collaborator') redirect('/home')
+  if (user.role === 'collaborator' || user.role === 'external') redirect('/home')
 
   return (
     <div className="min-h-screen bg-gray-50">
@@ -25,6 +25,9 @@ export default async function AdminLayout({
             <span className="text-sm font-semibold text-indigo-600">Admin</span>
           </Link>
           <div className="flex items-center gap-4">
+            <Link href="/admin/faturamento-externo" className="text-sm text-gray-600 hover:text-gray-900">
+              Faturamento Evolui Store
+            </Link>
             <span className="text-sm text-gray-600">{user.full_name}</span>
             <LogoutButton />
           </div>
