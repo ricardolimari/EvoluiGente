@@ -1,0 +1,30 @@
+import { readFileSync, writeFileSync } from 'fs'
+
+const { buildCertificatePdf } = await import('../lib/certificate.ts')
+
+function toDataUrl(path) {
+  const buf = readFileSync(path)
+  return `data:image/png;base64,${buf.toString('base64')}`
+}
+
+async function generate(name, logoPath) {
+  const doc = await buildCertificatePdf({
+    collaboratorName: 'Maria da Silva Santos',
+    trailTitle: 'Fundamentos de Atendimento ao Cliente',
+    platformName: 'Totvs Brasil Central Unidade Agro',
+    primaryColor: '#1D4E8F',
+    secondaryColor: '#D97706',
+    logoBase64: logoPath ? toDataUrl(logoPath) : null,
+    workloadMinutes: 145,
+    issuedAt: new Date('2026-07-15'),
+    certificateId: 'a1b2c3d4-e5f6-7890-abcd-ef1234567890',
+    appUrl: 'https://evoluigente.vercel.app',
+  })
+  const outPath = `scripts/${name}.pdf`
+  writeFileSync(outPath, Buffer.from(doc.output('arraybuffer')))
+  console.log('Gerado:', outPath)
+}
+
+await generate('preview-cert-logo-larga', 'scripts/test-logo-wide.png')
+await generate('preview-cert-logo-quadrada', 'scripts/test-logo-square.png')
+await generate('preview-cert-sem-logo', null)
