@@ -25,6 +25,7 @@ export interface BrandConfig {
   primary_color: string
   secondary_color: string
   show_workload_on_certificate: boolean
+  certificate_template: 'diagonal' | 'classico' | 'minimalista'
   custom_domain: string | null
   created_at: string
   updated_at: string

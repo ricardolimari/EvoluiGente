@@ -3,13 +3,19 @@ import type { BrandConfig } from '@/lib/types'
 
 export const DEFAULT_BRAND: Pick<
   BrandConfig,
-  'platform_name' | 'logo_url' | 'primary_color' | 'secondary_color' | 'show_workload_on_certificate'
+  | 'platform_name'
+  | 'logo_url'
+  | 'primary_color'
+  | 'secondary_color'
+  | 'show_workload_on_certificate'
+  | 'certificate_template'
 > = {
   platform_name: 'EvoluiGente',
   logo_url: null,
   primary_color: '#6366F1',
   secondary_color: '#F59E0B',
   show_workload_on_certificate: true,
+  certificate_template: 'diagonal',
 }
 
 /**

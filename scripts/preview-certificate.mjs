@@ -7,8 +7,9 @@ function toDataUrl(path) {
   return `data:image/png;base64,${buf.toString('base64')}`
 }
 
-async function generate(name, logoPath) {
+async function generate(name, template, logoPath) {
   const doc = await buildCertificatePdf({
+    template,
     collaboratorName: 'Maria da Silva Santos',
     trailTitle: 'Fundamentos de Atendimento ao Cliente',
     platformName: 'Totvs Brasil Central Unidade Agro',
@@ -26,6 +27,6 @@ async function generate(name, logoPath) {
   console.log('Gerado:', outPath)
 }
 
-await generate('preview-cert-logo-larga', 'scripts/test-logo-wide.png')
-await generate('preview-cert-logo-quadrada', 'scripts/test-logo-square.png')
-await generate('preview-cert-sem-logo', null)
+await generate('preview-diagonal', 'diagonal', 'scripts/test-logo-wide.png')
+await generate('preview-classico', 'classico', 'scripts/test-logo-wide.png')
+await generate('preview-minimalista', 'minimalista', 'scripts/test-logo-wide.png')

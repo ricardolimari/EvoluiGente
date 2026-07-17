@@ -121,6 +121,7 @@ export default async function CollaboratorTrailPage({
             logoUrl={brand.logo_url}
             workloadMinutes={workloadMinutes}
             showWorkload={brand.show_workload_on_certificate}
+            template={brand.certificate_template}
             alreadyIssued={!!existingCert}
           />
         </div>

@@ -23,6 +23,7 @@ export default async function ConfiguracoesPage() {
             primary_color: brand.primary_color,
             secondary_color: brand.secondary_color,
             show_workload_on_certificate: brand.show_workload_on_certificate,
+            certificate_template: brand.certificate_template,
           }}
         />
       </div>

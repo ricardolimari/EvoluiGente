@@ -3,7 +3,7 @@
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
-import { buildCertificatePdf } from '@/lib/certificate'
+import { buildCertificatePdf, CERTIFICATE_TEMPLATES, type CertificateTemplate } from '@/lib/certificate'
 
 type BrandInitial = {
   platform_name: string
@@ -11,6 +11,7 @@ type BrandInitial = {
   primary_color: string
   secondary_color: string
   show_workload_on_certificate: boolean
+  certificate_template: CertificateTemplate
 }
 
 export function BrandConfigForm({
@@ -28,6 +29,7 @@ export function BrandConfigForm({
   const [logoFile, setLogoFile] = useState<File | null>(null)
   const [logoPreview, setLogoPreview] = useState<string | null>(initial.logo_url)
   const [showWorkload, setShowWorkload] = useState(initial.show_workload_on_certificate)
+  const [template, setTemplate] = useState<CertificateTemplate>(initial.certificate_template)
   const [loading, setLoading] = useState(false)
   const [message, setMessage] = useState<{ type: 'ok' | 'err'; text: string } | null>(null)
   const [certPreviewUrl, setCertPreviewUrl] = useState<string | null>(null)
@@ -54,6 +56,7 @@ export function BrandConfigForm({
       }
 
       const doc = await buildCertificatePdf({
+        template,
         collaboratorName: 'Fulano de Tal',
         trailTitle: 'Trilha de Exemplo',
         platformName: platformName || 'Minha Plataforma',
@@ -109,6 +112,7 @@ export function BrandConfigForm({
         primary_color: primary,
         secondary_color: secondary,
         show_workload_on_certificate: showWorkload,
+        certificate_template: template,
       },
       { onConflict: 'company_id' }
     )
@@ -196,6 +200,27 @@ export function BrandConfigForm({
                 className="flex-1 min-w-0 border border-gray-300 rounded-lg px-2 py-2 text-xs uppercase focus:outline-none focus:ring-2 focus:ring-indigo-500"
               />
             </div>
+          </div>
+        </div>
+
+        <div>
+          <label className="block text-sm font-medium text-gray-700 mb-2">Modelo do certificado</label>
+          <div className="grid grid-cols-3 gap-2">
+            {CERTIFICATE_TEMPLATES.map((t) => (
+              <button
+                key={t.id}
+                type="button"
+                onClick={() => setTemplate(t.id)}
+                title={t.description}
+                className={`text-left px-3 py-2.5 rounded-lg border text-sm font-medium transition-colors ${
+                  template === t.id
+                    ? 'border-indigo-300 bg-indigo-50 text-indigo-700'
+                    : 'border-gray-200 text-gray-600 hover:bg-gray-50'
+                }`}
+              >
+                {t.label}
+              </button>
+            ))}
           </div>
         </div>
 

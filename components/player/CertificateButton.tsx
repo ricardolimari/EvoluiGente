@@ -3,7 +3,7 @@
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
-import { buildCertificatePdf } from '@/lib/certificate'
+import { buildCertificatePdf, type CertificateTemplate } from '@/lib/certificate'
 
 async function fetchLogoBase64(url: string): Promise<string | null> {
   try {
@@ -32,6 +32,7 @@ export function CertificateButton({
   logoUrl,
   workloadMinutes,
   showWorkload,
+  template,
   alreadyIssued,
 }: {
   userId: string
@@ -45,6 +46,7 @@ export function CertificateButton({
   logoUrl: string | null
   workloadMinutes: number
   showWorkload: boolean
+  template: CertificateTemplate
   alreadyIssued: boolean
 }) {
   const router = useRouter()
@@ -78,6 +80,7 @@ export function CertificateButton({
       // 2) Monta o PDF (logo com proporção preservada + QR de validação já com o ID real)
       const logoBase64 = logoUrl ? await fetchLogoBase64(logoUrl) : null
       const doc = await buildCertificatePdf({
+        template,
         collaboratorName,
         trailTitle,
         platformName,
