@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
+import { buildCertificatePdf } from '@/lib/certificate'
 
 type BrandInitial = {
   platform_name: string
@@ -27,10 +28,48 @@ export function BrandConfigForm({
   const [logoPreview, setLogoPreview] = useState<string | null>(initial.logo_url)
   const [loading, setLoading] = useState(false)
   const [message, setMessage] = useState<{ type: 'ok' | 'err'; text: string } | null>(null)
+  const [certPreviewUrl, setCertPreviewUrl] = useState<string | null>(null)
+  const [certLoading, setCertLoading] = useState(false)
 
   function handleLogoChange(file: File | null) {
     setLogoFile(file)
     setLogoPreview(file ? URL.createObjectURL(file) : logoUrl)
+  }
+
+  async function handlePreviewCertificate() {
+    setCertLoading(true)
+    try {
+      let logoBase64: string | null = null
+      if (logoPreview) {
+        const res = await fetch(logoPreview)
+        const blob = await res.blob()
+        logoBase64 = await new Promise((resolve) => {
+          const reader = new FileReader()
+          reader.onloadend = () => resolve(reader.result as string)
+          reader.onerror = () => resolve(null)
+          reader.readAsDataURL(blob)
+        })
+      }
+
+      const doc = await buildCertificatePdf({
+        collaboratorName: 'Fulano de Tal',
+        trailTitle: 'Trilha de Exemplo',
+        platformName: platformName || 'Minha Plataforma',
+        primaryColor: primary,
+        secondaryColor: secondary,
+        logoBase64,
+        workloadMinutes: 145,
+        issuedAt: new Date(),
+        certificateId: 'pre-visualizacao',
+        appUrl: window.location.origin,
+      })
+
+      if (certPreviewUrl) URL.revokeObjectURL(certPreviewUrl)
+      const blob = doc.output('blob')
+      setCertPreviewUrl(URL.createObjectURL(blob))
+    } finally {
+      setCertLoading(false)
+    }
   }
 
   async function handleSave(e: React.FormEvent) {
@@ -215,7 +254,36 @@ export function BrandConfigForm({
             </p>
           </div>
         </div>
+
+        <button
+          type="button"
+          onClick={handlePreviewCertificate}
+          disabled={certLoading}
+          className="mt-3 w-full text-sm font-medium px-4 py-2 rounded-lg border border-gray-300 text-gray-700 hover:bg-gray-50 transition-colors disabled:opacity-50"
+        >
+          {certLoading ? 'Gerando...' : '🏆 Pré-visualizar certificado'}
+        </button>
       </div>
+
+      {certPreviewUrl && (
+        <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50 p-4">
+          <div className="bg-white rounded-2xl shadow-lg w-full max-w-4xl h-[85vh] flex flex-col">
+            <div className="flex items-center justify-between px-5 py-3 border-b border-gray-100">
+              <p className="text-sm font-medium text-gray-900">Pré-visualização do certificado</p>
+              <button
+                onClick={() => {
+                  URL.revokeObjectURL(certPreviewUrl)
+                  setCertPreviewUrl(null)
+                }}
+                className="text-gray-400 hover:text-gray-700 text-xl leading-none"
+              >
+                ✕
+              </button>
+            </div>
+            <iframe src={certPreviewUrl} className="flex-1 rounded-b-2xl" title="Pré-visualização do certificado" />
+          </div>
+        </div>
+      )}
     </div>
   )
 }
