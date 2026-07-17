@@ -30,3 +30,5 @@ async function generate(name, template, logoPath) {
 await generate('preview-diagonal', 'diagonal', 'scripts/test-logo-wide.png')
 await generate('preview-classico', 'classico', 'scripts/test-logo-wide.png')
 await generate('preview-minimalista', 'minimalista', 'scripts/test-logo-wide.png')
+await generate('preview-elegante', 'elegante', 'scripts/test-logo-wide.png')
+await generate('preview-premium', 'premium', 'scripts/test-logo-wide.png')

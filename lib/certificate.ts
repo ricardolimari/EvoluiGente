@@ -1,12 +1,14 @@
 import { jsPDF } from 'jspdf'
 import QRCode from 'qrcode'
 
-export type CertificateTemplate = 'diagonal' | 'classico' | 'minimalista'
+export type CertificateTemplate = 'diagonal' | 'classico' | 'minimalista' | 'elegante' | 'premium'
 
 export const CERTIFICATE_TEMPLATES: { id: CertificateTemplate; label: string; description: string }[] = [
   { id: 'diagonal', label: 'Diagonal', description: 'Faixa lateral colorida com corte diagonal, texto alinhado à esquerda.' },
   { id: 'classico', label: 'Clássico', description: 'Caixa com borda e cabeçalho colorido, texto centralizado — mais formal.' },
   { id: 'minimalista', label: 'Minimalista', description: 'Bem enxuto, quase sem elementos decorativos, foco na tipografia.' },
+  { id: 'elegante', label: 'Elegante', description: 'Moldura dupla com cantos diagonais e texto centralizado — estilo tradicional.' },
+  { id: 'premium', label: 'Premium', description: 'Faixas decorativas nos cantos e selo — visual mais sofisticado.' },
 ]
 
 export function formatWorkload(minutes: number): string {
@@ -69,13 +71,34 @@ async function drawQrCode(doc: jsPDF, validationUrl: string, x: number, y: numbe
   try {
     const qrDataUrl = await QRCode.toDataURL(validationUrl, { margin: 0, width: 200 })
     doc.addImage(qrDataUrl, 'PNG', x, y, size, size)
-    doc.setFont('helvetica', 'normal')
-    doc.setFontSize(7)
-    doc.setTextColor('#9CA3AF')
-    doc.text(label, x + size / 2, y + size + 4, { align: 'center' })
+    if (label) {
+      doc.setFont('helvetica', 'normal')
+      doc.setFontSize(7)
+      doc.setTextColor('#9CA3AF')
+      doc.text(label, x + size / 2, y + size + 4, { align: 'center' })
+    }
   } catch {
     /* geração de QR falhou — certificado ainda é válido sem ele */
   }
+}
+
+/** Rodapé padrão (empresa + código à esquerda, QR à direita) reaproveitado pelos templates. */
+async function drawStandardFooter(doc: jsPDF, p: ResolvedParams, leftX: number, rightX: number, lineY: number) {
+  doc.setDrawColor('#E5E7EB')
+  doc.setLineWidth(0.4)
+  doc.line(leftX, lineY, rightX, lineY)
+
+  doc.setFont('helvetica', 'bold')
+  doc.setFontSize(10)
+  doc.setTextColor(p.primaryColor)
+  doc.text(`Emitido por ${p.platformName}`, leftX, lineY + 9)
+  doc.setFont('helvetica', 'normal')
+  doc.setFontSize(8)
+  doc.setTextColor('#9CA3AF')
+  doc.text(`Código de verificação: ${p.shortCode}`, leftX, lineY + 15)
+
+  const qrSize = 20
+  await drawQrCode(doc, p.validationUrl, rightX - qrSize, lineY - 8, qrSize, 'Escaneie para validar')
 }
 
 // ============================================================
@@ -103,21 +126,22 @@ async function drawDiagonal(doc: jsPDF, p: ResolvedParams) {
   doc.circle(20, H - 34, 26)
   doc.circle(20, H - 34, 19)
 
-  const logoArea = { x: W - 62, y: 16, w: 46, h: 24 }
+  // Nome da empresa em destaque no topo
+  doc.setTextColor('#374151')
+  doc.setFont('helvetica', 'bold')
+  doc.setFontSize(14)
+  doc.text(p.platformName, CONTENT_X, 22)
+
+  const logoArea = { x: W - 62, y: 30, w: 46, h: 22 }
   if (p.logoBase64) {
     try {
       drawImageContained(doc, p.logoBase64, logoArea.x, logoArea.y, logoArea.w, logoArea.h)
     } catch { /* logo inválida — ignora */ }
-  } else {
-    doc.setTextColor(p.primaryColor)
-    doc.setFont('helvetica', 'bold')
-    doc.setFontSize(13)
-    doc.text(p.platformName, W - 16, 28, { align: 'right' })
   }
 
   doc.setTextColor(p.primaryColor)
   doc.setFont('helvetica', 'bold')
-  doc.setFontSize(34)
+  doc.setFontSize(32)
   doc.text('Certificado', CONTENT_X, 46)
   doc.setDrawColor(p.secondaryColor)
   doc.setLineWidth(1.4)
@@ -161,21 +185,7 @@ async function drawDiagonal(doc: jsPDF, p: ResolvedParams) {
     afterTitle + 14
   )
 
-  doc.setDrawColor('#E5E7EB')
-  doc.setLineWidth(0.4)
-  doc.line(CONTENT_X, 178, W - 16, 178)
-
-  doc.setFont('helvetica', 'bold')
-  doc.setFontSize(11)
-  doc.setTextColor(p.primaryColor)
-  doc.text(`Emitido por ${p.platformName}`, CONTENT_X, 187)
-  doc.setFont('helvetica', 'normal')
-  doc.setFontSize(8)
-  doc.setTextColor('#9CA3AF')
-  doc.text(`Código de verificação: ${p.shortCode}`, CONTENT_X, 193)
-
-  const qrSize = 20
-  await drawQrCode(doc, p.validationUrl, W - 16 - qrSize, 170, qrSize, 'Escaneie para validar')
+  await drawStandardFooter(doc, p, CONTENT_X, W - 16, 178)
 }
 
 // ============================================================
@@ -196,64 +206,58 @@ async function drawClassico(doc: jsPDF, p: ResolvedParams) {
   doc.rect(13, 13, W - 26, H - 26)
 
   doc.setFillColor(p.primaryColor)
-  doc.rect(10, 10, W - 20, 38, 'F')
+  doc.rect(10, 10, W - 20, 42, 'F')
   doc.setFillColor(p.secondaryColor)
-  doc.rect(10, 48, W - 20, 1.8, 'F')
+  doc.rect(10, 52, W - 20, 1.8, 'F')
 
-  const logoArea = { x: W - 68, y: 15, w: 48, h: 28 }
+  // Nome da empresa em destaque no topo do cabeçalho
+  doc.setTextColor('#FFFFFF')
+  doc.setFont('helvetica', 'bold')
+  doc.setFontSize(14)
+  doc.text(p.platformName, W / 2, 20, { align: 'center' })
+
+  const logoArea = { x: W - 68, y: 24, w: 48, h: 24 }
   if (p.logoBase64) {
     try {
       drawImageContained(doc, p.logoBase64, logoArea.x, logoArea.y, logoArea.w, logoArea.h)
     } catch { /* logo inválida — ignora */ }
   }
 
-  doc.setTextColor('#FFFFFF')
   doc.setFont('helvetica', 'bold')
-  doc.setFontSize(24)
-  doc.text('CERTIFICADO', 22, 28)
+  doc.setFontSize(22)
+  doc.text('CERTIFICADO', 22, 36)
   doc.setFont('helvetica', 'normal')
-  doc.setFontSize(10.5)
-  doc.text('DE CONCLUSÃO DE TREINAMENTO', 22, 36)
-
-  if (!p.logoBase64) {
-    doc.setFont('helvetica', 'bold')
-    doc.setFontSize(13)
-    doc.text(p.platformName, W - 22, 30, { align: 'right' })
-  }
+  doc.setFontSize(10)
+  doc.text('DE CONCLUSÃO DE TREINAMENTO', 22, 44)
 
   doc.setTextColor('#6B7280')
   doc.setFont('helvetica', 'normal')
   doc.setFontSize(12.5)
-  doc.text('Certificamos que', W / 2, 68, { align: 'center' })
+  doc.text('Certificamos que', W / 2, 70, { align: 'center' })
 
   doc.setTextColor(p.primaryColor)
   doc.setFont('helvetica', 'bold')
   doc.setFontSize(28)
-  doc.text(p.collaboratorName, W / 2, 85, { align: 'center' })
+  doc.text(p.collaboratorName, W / 2, 87, { align: 'center' })
 
   const nameW = doc.getTextWidth(p.collaboratorName)
   doc.setDrawColor(p.secondaryColor)
   doc.setLineWidth(0.8)
-  doc.line(W / 2 - Math.min(nameW / 2, 90), 89, W / 2 + Math.min(nameW / 2, 90), 89)
+  doc.line(W / 2 - Math.min(nameW / 2, 90), 91, W / 2 + Math.min(nameW / 2, 90), 91)
 
   doc.setTextColor('#4B5563')
   doc.setFont('helvetica', 'normal')
   doc.setFontSize(12)
-  doc.text('concluiu com êxito a trilha de treinamento', W / 2, 100, { align: 'center' })
+  doc.text('concluiu com êxito a trilha de treinamento', W / 2, 102, { align: 'center' })
 
   doc.setTextColor(p.primaryColor)
   doc.setFont('helvetica', 'bold')
   doc.setFontSize(16)
   const titleLines = doc.splitTextToSize(`"${p.trailTitle}"`, W - 90)
-  doc.text(titleLines, W / 2, 113, { align: 'center' })
-  const afterTitle = 113 + (titleLines.length - 1) * 8.5
+  doc.text(titleLines, W / 2, 115, { align: 'center' })
+  const afterTitle = 115 + (titleLines.length - 1) * 8.5
 
-  doc.setTextColor('#6B7280')
-  doc.setFont('helvetica', 'normal')
-  doc.setFontSize(11)
-  doc.text(`Emitido por ${p.platformName}`, W / 2, afterTitle + 10, { align: 'center' })
-
-  const infoY = afterTitle + 22
+  const infoY = afterTitle + 12
   doc.setFont('helvetica', 'normal')
   doc.setFontSize(10.5)
   doc.setTextColor('#9CA3AF')
@@ -265,21 +269,7 @@ async function drawClassico(doc: jsPDF, p: ResolvedParams) {
     doc.text(`Concluído em ${p.date}`, W / 2, infoY, { align: 'center' })
   }
 
-  doc.setDrawColor('#E5E7EB')
-  doc.setLineWidth(0.4)
-  doc.line(22, 178, W - 22, 178)
-
-  doc.setFont('helvetica', 'bold')
-  doc.setFontSize(10)
-  doc.setTextColor(p.primaryColor)
-  doc.text(p.platformName, 22, 187)
-  doc.setFont('helvetica', 'normal')
-  doc.setFontSize(8)
-  doc.setTextColor('#9CA3AF')
-  doc.text(`Código de verificação: ${p.shortCode}`, 22, 193)
-
-  const qrSize = 20
-  await drawQrCode(doc, p.validationUrl, W - 22 - qrSize, 172, qrSize, 'Escaneie para validar')
+  await drawStandardFooter(doc, p, 22, W - 22, 178)
 }
 
 // ============================================================
@@ -292,48 +282,48 @@ async function drawMinimalista(doc: jsPDF, p: ResolvedParams) {
   doc.setFillColor('#FFFFFF')
   doc.rect(0, 0, W, H, 'F')
 
+  // Nome da empresa em destaque no topo
+  doc.setTextColor(p.primaryColor)
+  doc.setFont('helvetica', 'bold')
+  doc.setFontSize(15)
+  doc.text(p.platformName, W / 2, 26, { align: 'center' })
+
   doc.setDrawColor(p.primaryColor)
   doc.setLineWidth(0.6)
-  doc.line(30, 22, W - 30, 22)
+  doc.line(30, 34, W - 30, 34)
 
-  const logoArea = { x: 0, y: 30, w: 60, h: 16 }
   if (p.logoBase64) {
     try {
-      drawImageContained(doc, p.logoBase64, W / 2 - 30, logoArea.y, 60, logoArea.h, 'center')
+      drawImageContained(doc, p.logoBase64, W / 2 - 30, 40, 60, 16, 'center')
     } catch { /* logo inválida — ignora */ }
-  } else {
-    doc.setTextColor('#9CA3AF')
-    doc.setFont('helvetica', 'bold')
-    doc.setFontSize(11)
-    doc.text(p.platformName.toUpperCase(), W / 2, 40, { align: 'center' })
   }
 
   doc.setTextColor('#9CA3AF')
   doc.setFont('helvetica', 'normal')
   doc.setFontSize(11)
-  doc.text('CERTIFICADO DE CONCLUSÃO', W / 2, 62, { align: 'center' })
+  doc.text('CERTIFICADO DE CONCLUSÃO', W / 2, 68, { align: 'center' })
 
   doc.setTextColor('#374151')
   doc.setFont('helvetica', 'normal')
   doc.setFontSize(12)
-  doc.text('Certificamos que', W / 2, 84, { align: 'center' })
+  doc.text('Certificamos que', W / 2, 88, { align: 'center' })
 
   doc.setTextColor(p.primaryColor)
   doc.setFont('helvetica', 'bold')
   doc.setFontSize(26)
-  doc.text(p.collaboratorName, W / 2, 99, { align: 'center' })
+  doc.text(p.collaboratorName, W / 2, 103, { align: 'center' })
 
   doc.setTextColor('#374151')
   doc.setFont('helvetica', 'normal')
   doc.setFontSize(12)
-  doc.text('concluiu com êxito a trilha de treinamento', W / 2, 114, { align: 'center' })
+  doc.text('concluiu com êxito a trilha de treinamento', W / 2, 118, { align: 'center' })
 
   doc.setTextColor('#1F2937')
   doc.setFont('helvetica', 'bold')
   doc.setFontSize(15)
   const titleLines = doc.splitTextToSize(p.trailTitle, W - 100)
-  doc.text(titleLines, W / 2, 128, { align: 'center' })
-  const afterTitle = 128 + (titleLines.length - 1) * 8
+  doc.text(titleLines, W / 2, 132, { align: 'center' })
+  const afterTitle = 132 + (titleLines.length - 1) * 8
 
   doc.setFont('helvetica', 'normal')
   doc.setFontSize(10)
@@ -358,6 +348,158 @@ async function drawMinimalista(doc: jsPDF, p: ResolvedParams) {
   await drawQrCode(doc, p.validationUrl, W / 2 - qrSize / 2, H - 42, qrSize, '')
 }
 
+// ============================================================
+// TEMPLATE: Elegante — moldura dupla, cantos diagonais, centralizado
+// ============================================================
+async function drawElegante(doc: jsPDF, p: ResolvedParams) {
+  const W = 297
+  const H = 210
+
+  doc.setFillColor('#FFFFFF')
+  doc.rect(0, 0, W, H, 'F')
+
+  // Moldura dupla
+  doc.setDrawColor(p.primaryColor)
+  doc.setLineWidth(1)
+  doc.rect(10, 10, W - 20, H - 20)
+  doc.setDrawColor(p.secondaryColor)
+  doc.setLineWidth(0.4)
+  doc.rect(14, 14, W - 28, H - 28)
+
+  // Cantos diagonais decorativos (topo-esquerda / baixo-direita)
+  doc.setFillColor(p.primaryColor)
+  doc.triangle(10, 10, 68, 10, 10, 68, 'F')
+  doc.triangle(W - 10, H - 10, W - 68, H - 10, W - 10, H - 68, 'F')
+  doc.setDrawColor(p.secondaryColor)
+  doc.setLineWidth(1)
+  doc.line(10, 46, 46, 10)
+  doc.line(W - 10, H - 46, W - 46, H - 10)
+
+  // Nome da empresa em destaque no topo
+  doc.setTextColor(p.primaryColor)
+  doc.setFont('helvetica', 'bold')
+  doc.setFontSize(15)
+  doc.text(p.platformName.toUpperCase(), W / 2, 30, { align: 'center' })
+
+  const logoArea = { x: W / 2 - 25, y: 34, w: 50, h: 14 }
+  if (p.logoBase64) {
+    try {
+      drawImageContained(doc, p.logoBase64, logoArea.x, logoArea.y, logoArea.w, logoArea.h)
+    } catch { /* logo inválida — ignora */ }
+  }
+
+  doc.setTextColor(p.primaryColor)
+  doc.setFont('helvetica', 'bold')
+  doc.setFontSize(36)
+  doc.text('CERTIFICADO', W / 2, 68, { align: 'center' })
+
+  doc.setTextColor('#6B7280')
+  doc.setFont('helvetica', 'normal')
+  doc.setFontSize(11)
+  doc.text('ESTE CERTIFICADO COMPROVA QUE', W / 2, 78, { align: 'center' })
+
+  doc.setTextColor(p.primaryColor)
+  doc.setFont('times', 'bolditalic')
+  doc.setFontSize(30)
+  doc.text(p.collaboratorName, W / 2, 96, { align: 'center' })
+
+  const nameW = doc.getTextWidth(p.collaboratorName)
+  doc.setDrawColor(p.secondaryColor)
+  doc.setLineWidth(0.6)
+  doc.line(W / 2 - Math.min(nameW / 2, 80), 100, W / 2 + Math.min(nameW / 2, 80), 100)
+
+  doc.setTextColor('#4B5563')
+  doc.setFont('helvetica', 'normal')
+  doc.setFontSize(11)
+  const workloadText = p.showWorkload ? `, com carga horária de ${p.workload},` : ''
+  const bodyText = `concluiu com êxito a trilha "${p.trailTitle}" ministrada por ${p.platformName}${workloadText} concluída em ${p.date}.`
+  const bodyLines = doc.splitTextToSize(bodyText.toUpperCase(), W - 110)
+  doc.text(bodyLines, W / 2, 115, { align: 'center' })
+
+  await drawStandardFooter(doc, p, 40, W - 60, 178)
+}
+
+// ============================================================
+// TEMPLATE: Premium — faixas decorativas nos cantos e selo
+// ============================================================
+async function drawPremium(doc: jsPDF, p: ResolvedParams) {
+  const W = 297
+  const H = 210
+
+  doc.setFillColor('#FFFFFF')
+  doc.rect(0, 0, W, H, 'F')
+
+  // Faixas decorativas no canto superior-esquerdo
+  doc.setFillColor(p.primaryColor)
+  doc.triangle(0, 0, 95, 0, 0, 62, 'F')
+  doc.setFillColor(p.secondaryColor)
+  doc.triangle(0, 0, 72, 0, 0, 46, 'F')
+
+  // Faixas decorativas no canto inferior-direito
+  doc.setFillColor(p.primaryColor)
+  doc.triangle(W, H, W - 95, H, W, H - 62, 'F')
+  doc.setFillColor(p.secondaryColor)
+  doc.triangle(W, H, W - 72, H, W, H - 46, 'F')
+
+  // Selo circular (canto superior-direito)
+  doc.setFillColor(p.secondaryColor)
+  doc.circle(W - 32, 30, 15, 'F')
+  doc.setDrawColor('#FFFFFF')
+  doc.setLineWidth(0.6)
+  doc.circle(W - 32, 30, 12)
+  doc.setTextColor('#FFFFFF')
+  doc.setFont('helvetica', 'bold')
+  doc.setFontSize(8)
+  doc.text('OFICIAL', W - 32, 32, { align: 'center' })
+
+  // Nome da empresa em destaque no topo
+  doc.setTextColor('#374151')
+  doc.setFont('helvetica', 'bold')
+  doc.setFontSize(15)
+  doc.text(p.platformName, W / 2, 20, { align: 'center' })
+
+  const logoArea = { x: 22, y: 68, w: 44, h: 16 }
+  if (p.logoBase64) {
+    try {
+      drawImageContained(doc, p.logoBase64, logoArea.x, logoArea.y, logoArea.w, logoArea.h, 'left')
+    } catch { /* logo inválida — ignora */ }
+  }
+
+  doc.setTextColor('#1F2937')
+  doc.setFont('helvetica', 'bold')
+  doc.setFontSize(30)
+  doc.text('Certificado', 22, 58)
+  doc.setFont('helvetica', 'normal')
+  doc.setFontSize(13)
+  doc.setTextColor('#6B7280')
+  doc.text('de conclusão', 22, 66)
+
+  // Badge "confere o presente certificado a"
+  const badgeText = 'CONFERE O PRESENTE CERTIFICADO A'
+  doc.setFont('helvetica', 'bold')
+  doc.setFontSize(9)
+  const badgeW = doc.getTextWidth(badgeText) + 16
+  doc.setFillColor(p.primaryColor)
+  doc.roundedRect(W / 2 - badgeW / 2, 84, badgeW, 9, 2, 2, 'F')
+  doc.setTextColor('#FFFFFF')
+  doc.text(badgeText, W / 2, 90, { align: 'center' })
+
+  doc.setTextColor(p.primaryColor)
+  doc.setFont('times', 'bolditalic')
+  doc.setFontSize(28)
+  doc.text(p.collaboratorName, W / 2, 110, { align: 'center' })
+
+  doc.setTextColor('#4B5563')
+  doc.setFont('helvetica', 'normal')
+  doc.setFontSize(11)
+  const workloadText = p.showWorkload ? `, com carga horária total de ${p.workload},` : ''
+  const bodyText = `pela conclusão da trilha "${p.trailTitle}"${workloadText} concluída em ${p.date}.`
+  const bodyLines = doc.splitTextToSize(bodyText, W - 90)
+  doc.text(bodyLines, W / 2, 124, { align: 'center' })
+
+  await drawStandardFooter(doc, p, 22, W - 60, 178)
+}
+
 export async function buildCertificatePdf(params: CertificateParams): Promise<jsPDF> {
   const doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' })
 
@@ -376,12 +518,21 @@ export async function buildCertificatePdf(params: CertificateParams): Promise<js
     shortCode: params.certificateId.replace(/-/g, '').substring(0, 10).toUpperCase(),
   }
 
-  if (params.template === 'classico') {
-    await drawClassico(doc, resolved)
-  } else if (params.template === 'minimalista') {
-    await drawMinimalista(doc, resolved)
-  } else {
-    await drawDiagonal(doc, resolved)
+  switch (params.template) {
+    case 'classico':
+      await drawClassico(doc, resolved)
+      break
+    case 'minimalista':
+      await drawMinimalista(doc, resolved)
+      break
+    case 'elegante':
+      await drawElegante(doc, resolved)
+      break
+    case 'premium':
+      await drawPremium(doc, resolved)
+      break
+    default:
+      await drawDiagonal(doc, resolved)
   }
 
   return doc
