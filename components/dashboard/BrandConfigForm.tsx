@@ -335,7 +335,11 @@ export function BrandConfigForm({
             className="relative w-full h-40 rounded-xl border border-gray-200 overflow-hidden group cursor-pointer bg-gray-50"
             title="Clique para ampliar"
           >
-            <iframe src={certPreviewUrl} className="w-full h-full pointer-events-none" title="Miniatura do certificado" />
+            <iframe
+              src={`${certPreviewUrl}#toolbar=0&navpanes=0&view=Fit`}
+              className="w-full h-full pointer-events-none"
+              title="Miniatura do certificado"
+            />
             <div className="absolute inset-0 bg-black/0 group-hover:bg-black/10 transition-colors flex items-center justify-center">
               <span className="opacity-0 group-hover:opacity-100 transition-opacity bg-white/90 text-gray-700 text-xs font-medium px-3 py-1.5 rounded-lg shadow-sm">
                 🔍 Clique para ampliar
