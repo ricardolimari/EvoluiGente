@@ -36,13 +36,14 @@ function drawImageContained(
   areaX: number,
   areaY: number,
   areaW: number,
-  areaH: number
+  areaH: number,
+  align: 'left' | 'center' = 'center'
 ) {
   const props = doc.getImageProperties(imageBase64)
   const scale = Math.min(areaW / props.width, areaH / props.height)
   const drawW = props.width * scale
   const drawH = props.height * scale
-  const offsetX = areaX + (areaW - drawW) / 2
+  const offsetX = align === 'center' ? areaX + (areaW - drawW) / 2 : areaX
   const offsetY = areaY + (areaH - drawH) / 2
   doc.addImage(imageBase64, 'auto', offsetX, offsetY, drawW, drawH)
 }
@@ -71,124 +72,117 @@ export async function buildCertificatePdf(params: CertificateParams): Promise<js
   const validationUrl = `${appUrl}/certificados/validar/${certificateId}`
   const shortCode = certificateId.replace(/-/g, '').substring(0, 10).toUpperCase()
 
-  // Fundo branco
+  const BAND_TOP = 72 // largura da faixa lateral no topo
+  const BAND_BOTTOM = 54 // largura da faixa lateral embaixo (corte diagonal)
+  const CONTENT_X = 88 // início seguro do conteúdo (livre da faixa em qualquer altura)
+
+  // Fundo branco (área de conteúdo)
   doc.setFillColor('#FFFFFF')
   doc.rect(0, 0, W, H, 'F')
 
-  // Borda externa (cor primária) + borda interna fina (cor secundária)
-  doc.setDrawColor(primaryColor)
-  doc.setLineWidth(1.2)
-  doc.rect(10, 10, W - 20, H - 20)
-  doc.setDrawColor(secondaryColor)
-  doc.setLineWidth(0.4)
-  doc.rect(13, 13, W - 26, H - 26)
-
-  // Faixa de cabeçalho (cor primária) com acabamento em cor secundária
+  // Faixa lateral colorida com corte diagonal (identidade visual da empresa)
   doc.setFillColor(primaryColor)
-  doc.rect(10, 10, W - 20, 38, 'F')
-  doc.setFillColor(secondaryColor)
-  doc.rect(10, 48, W - 20, 1.8, 'F')
+  doc.lines([[BAND_TOP, 0], [BAND_BOTTOM - BAND_TOP, H], [-BAND_BOTTOM, 0]], 0, 0, [1, 1], 'F', true)
 
-  // Logo — área reservada no canto direito do cabeçalho, proporção sempre preservada
-  const logoArea = { x: W - 68, y: 15, w: 48, h: 28 }
+  // Costura diagonal em cor secundária, marcando a borda do corte
+  doc.setDrawColor(secondaryColor)
+  doc.setLineWidth(1.4)
+  doc.line(BAND_TOP, 0, BAND_BOTTOM, H)
+
+  // Motivo circular decorativo dentro da faixa (translúcido, puramente geométrico)
+  doc.setDrawColor('#FFFFFF')
+  doc.setLineWidth(0.6)
+  doc.circle(20, H - 34, 26)
+  doc.circle(20, H - 34, 19)
+
+  // Logo — canto superior direito da área de conteúdo, proporção sempre preservada
+  const logoArea = { x: W - 62, y: 16, w: 46, h: 24 }
   if (logoBase64) {
     try {
       drawImageContained(doc, logoBase64, logoArea.x, logoArea.y, logoArea.w, logoArea.h)
     } catch {
       /* logo inválida — ignora silenciosamente */
     }
-  }
-
-  // Texto do cabeçalho (título do certificado)
-  doc.setTextColor('#FFFFFF')
-  doc.setFont('helvetica', 'bold')
-  doc.setFontSize(24)
-  doc.text('CERTIFICADO', 22, 28)
-  doc.setFont('helvetica', 'normal')
-  doc.setFontSize(10.5)
-  doc.text('DE CONCLUSÃO DE TREINAMENTO', 22, 36)
-
-  // Sem logo configurada: mostra o nome da plataforma no lugar
-  if (!logoBase64) {
+  } else {
+    doc.setTextColor(primaryColor)
     doc.setFont('helvetica', 'bold')
     doc.setFontSize(13)
-    doc.text(platformName, W - 22, 30, { align: 'right' })
+    doc.text(platformName, W - 16, 28, { align: 'right' })
   }
 
-  // "Certificamos que"
-  doc.setTextColor('#6B7280')
-  doc.setFont('helvetica', 'normal')
-  doc.setFontSize(12.5)
-  doc.text('Certificamos que', W / 2, 68, { align: 'center' })
-
-  // Nome do colaborador — elemento de maior destaque tipográfico
+  // "CERTIFICADO" — título principal, alinhado à esquerda do conteúdo
   doc.setTextColor(primaryColor)
   doc.setFont('helvetica', 'bold')
-  doc.setFontSize(30)
-  doc.text(collaboratorName, W / 2, 85, { align: 'center' })
-
-  const nameW = doc.getTextWidth(collaboratorName)
+  doc.setFontSize(34)
+  doc.text('Certificado', CONTENT_X, 46)
   doc.setDrawColor(secondaryColor)
-  doc.setLineWidth(0.8)
-  doc.line(W / 2 - Math.min(nameW / 2, 90), 89, W / 2 + Math.min(nameW / 2, 90), 89)
-
-  // "concluiu com êxito..."
-  doc.setTextColor('#4B5563')
-  doc.setFont('helvetica', 'normal')
-  doc.setFontSize(12)
-  doc.text('concluiu com êxito a trilha de treinamento', W / 2, 100, { align: 'center' })
-
-  // Título da trilha
-  doc.setTextColor(primaryColor)
-  doc.setFont('helvetica', 'bold')
-  doc.setFontSize(16)
-  const titleLines = doc.splitTextToSize(`"${trailTitle}"`, W - 90)
-  doc.text(titleLines, W / 2, 113, { align: 'center' })
-  const afterTitle = 113 + (titleLines.length - 1) * 8.5
-
-  // Nome da empresa emissora
-  doc.setTextColor('#6B7280')
-  doc.setFont('helvetica', 'normal')
-  doc.setFontSize(11)
-  doc.text(`Emitido por ${platformName}`, W / 2, afterTitle + 10, { align: 'center' })
-
-  // Carga horária (opcional, por empresa) e data
-  const infoY = afterTitle + 22
+  doc.setLineWidth(1.4)
+  doc.line(CONTENT_X, 51, CONTENT_X + 40, 51)
   doc.setFont('helvetica', 'normal')
   doc.setFontSize(10.5)
-  doc.setTextColor('#9CA3AF')
+  doc.setTextColor('#6B7280')
+  doc.text('DE CONCLUSÃO DE TREINAMENTO', CONTENT_X, 58)
+
+  // Corpo do certificado — texto corrido, alinhado à esquerda
+  const bodyWidth = W - CONTENT_X - 20
+  doc.setTextColor('#374151')
+  doc.setFont('helvetica', 'normal')
+  doc.setFontSize(13)
+  doc.text('Certificamos que', CONTENT_X, 82)
+
+  doc.setTextColor(primaryColor)
+  doc.setFont('helvetica', 'bold')
+  doc.setFontSize(24)
+  const nameLines = doc.splitTextToSize(collaboratorName, bodyWidth)
+  doc.text(nameLines, CONTENT_X, 95)
+  const afterName = 95 + (nameLines.length - 1) * 10
+
+  doc.setTextColor('#374151')
+  doc.setFont('helvetica', 'normal')
+  doc.setFontSize(13)
+  doc.text('concluiu com êxito a trilha de treinamento', CONTENT_X, afterName + 12)
+
+  doc.setTextColor(primaryColor)
+  doc.setFont('helvetica', 'bold')
+  doc.setFontSize(17)
+  const titleLines = doc.splitTextToSize(`"${trailTitle}"`, bodyWidth)
+  doc.text(titleLines, CONTENT_X, afterName + 25)
+  const afterTitle = afterName + 25 + (titleLines.length - 1) * 9
+
+  // Carga horária (opcional, por empresa) e data
+  doc.setFont('helvetica', 'normal')
+  doc.setFontSize(11)
+  doc.setTextColor('#6B7280')
   if (showWorkload) {
-    doc.text(`Carga horária: ${workload}`, W / 2 - 4, infoY, { align: 'right' })
-    doc.text('|', W / 2, infoY, { align: 'center' })
-    doc.text(`Concluído em ${date}`, W / 2 + 4, infoY, { align: 'left' })
+    doc.text(`Carga horária: ${workload}  •  Concluído em ${date}`, CONTENT_X, afterTitle + 14)
   } else {
-    doc.text(`Concluído em ${date}`, W / 2, infoY, { align: 'center' })
+    doc.text(`Concluído em ${date}`, CONTENT_X, afterTitle + 14)
   }
 
   // Linha separadora do rodapé
   doc.setDrawColor('#E5E7EB')
   doc.setLineWidth(0.4)
-  doc.line(22, 178, W - 22, 178)
+  doc.line(CONTENT_X, 178, W - 16, 178)
 
-  // Rodapé esquerdo: plataforma
+  // Rodapé esquerdo: empresa emissora
   doc.setFont('helvetica', 'bold')
-  doc.setFontSize(10)
+  doc.setFontSize(11)
   doc.setTextColor(primaryColor)
-  doc.text(platformName, 22, 187)
+  doc.text(`Emitido por ${platformName}`, CONTENT_X, 187)
   doc.setFont('helvetica', 'normal')
   doc.setFontSize(8)
   doc.setTextColor('#9CA3AF')
-  doc.text(`Código de verificação: ${shortCode}`, 22, 193)
+  doc.text(`Código de verificação: ${shortCode}`, CONTENT_X, 193)
 
   // Rodapé direito: QR Code de validação pública
   try {
     const qrDataUrl = await QRCode.toDataURL(validationUrl, { margin: 0, width: 200 })
     const qrSize = 20
-    doc.addImage(qrDataUrl, 'PNG', W - 22 - qrSize, 172, qrSize, qrSize)
+    doc.addImage(qrDataUrl, 'PNG', W - 16 - qrSize, 170, qrSize, qrSize)
     doc.setFont('helvetica', 'normal')
     doc.setFontSize(7)
     doc.setTextColor('#9CA3AF')
-    doc.text('Escaneie para validar', W - 22 - qrSize / 2, 195, { align: 'center' })
+    doc.text('Escaneie para validar', W - 16 - qrSize / 2, 193, { align: 'center' })
   } catch {
     /* geração de QR falhou — certificado ainda é válido sem ele */
   }

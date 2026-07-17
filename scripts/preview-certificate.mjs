@@ -16,6 +16,7 @@ async function generate(name, logoPath) {
     secondaryColor: '#D97706',
     logoBase64: logoPath ? toDataUrl(logoPath) : null,
     workloadMinutes: 145,
+    showWorkload: true,
     issuedAt: new Date('2026-07-15'),
     certificateId: 'a1b2c3d4-e5f6-7890-abcd-ef1234567890',
     appUrl: 'https://evoluigente.vercel.app',
