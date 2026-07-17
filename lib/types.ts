@@ -24,6 +24,7 @@ export interface BrandConfig {
   logo_url: string | null
   primary_color: string
   secondary_color: string
+  show_workload_on_certificate: boolean
   custom_domain: string | null
   created_at: string
   updated_at: string

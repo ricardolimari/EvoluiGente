@@ -12,11 +12,13 @@ export function CreatePillButton({
   nextIndex,
   trailId,
   companyId,
+  showWorkloadField = true,
 }: {
   moduleId: string
   nextIndex: number
   trailId: string
   companyId: string
+  showWorkloadField?: boolean
 }) {
   const router = useRouter()
   const toast = useToast()
@@ -242,7 +244,7 @@ export function CreatePillButton({
                 </div>
               )}
 
-              {type === 'video' && (
+              {type === 'video' && showWorkloadField && (
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">
                     Duração do vídeo (minutos) <span className="text-gray-400 font-normal">— opcional</span>

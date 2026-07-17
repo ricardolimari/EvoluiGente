@@ -10,6 +10,7 @@ type BrandInitial = {
   logo_url: string | null
   primary_color: string
   secondary_color: string
+  show_workload_on_certificate: boolean
 }
 
 export function BrandConfigForm({
@@ -26,6 +27,7 @@ export function BrandConfigForm({
   const [logoUrl, setLogoUrl] = useState<string | null>(initial.logo_url)
   const [logoFile, setLogoFile] = useState<File | null>(null)
   const [logoPreview, setLogoPreview] = useState<string | null>(initial.logo_url)
+  const [showWorkload, setShowWorkload] = useState(initial.show_workload_on_certificate)
   const [loading, setLoading] = useState(false)
   const [message, setMessage] = useState<{ type: 'ok' | 'err'; text: string } | null>(null)
   const [certPreviewUrl, setCertPreviewUrl] = useState<string | null>(null)
@@ -59,6 +61,7 @@ export function BrandConfigForm({
         secondaryColor: secondary,
         logoBase64,
         workloadMinutes: 145,
+        showWorkload,
         issuedAt: new Date(),
         certificateId: 'pre-visualizacao',
         appUrl: window.location.origin,
@@ -105,6 +108,7 @@ export function BrandConfigForm({
         logo_url: finalLogoUrl,
         primary_color: primary,
         secondary_color: secondary,
+        show_workload_on_certificate: showWorkload,
       },
       { onConflict: 'company_id' }
     )
@@ -193,6 +197,28 @@ export function BrandConfigForm({
               />
             </div>
           </div>
+        </div>
+
+        <div className="flex items-center justify-between border border-gray-200 rounded-lg px-3 py-2.5">
+          <div>
+            <p className="text-sm font-medium text-gray-700">Mostrar carga horária no certificado</p>
+            <p className="text-xs text-gray-400 mt-0.5">
+              Se desativado, some do certificado e do cadastro de vídeos.
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={() => setShowWorkload((v) => !v)}
+            className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors flex-shrink-0 ${
+              showWorkload ? 'bg-indigo-600' : 'bg-gray-200'
+            }`}
+          >
+            <span
+              className={`inline-block h-4 w-4 transform rounded-full bg-white shadow transition-transform ${
+                showWorkload ? 'translate-x-6' : 'translate-x-1'
+              }`}
+            />
+          </button>
         </div>
 
         {message && (

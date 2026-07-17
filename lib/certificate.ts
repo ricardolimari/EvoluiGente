@@ -17,6 +17,7 @@ export type CertificateParams = {
   /** Data URL (data:image/...;base64,...) da logo da empresa, ou null se não configurada. */
   logoBase64: string | null
   workloadMinutes: number
+  showWorkload: boolean
   issuedAt: Date
   /** ID real da linha em `certificates` — usado para montar o link de validação/QR Code. */
   certificateId: string
@@ -55,6 +56,7 @@ export async function buildCertificatePdf(params: CertificateParams): Promise<js
     secondaryColor,
     logoBase64,
     workloadMinutes,
+    showWorkload,
     issuedAt,
     certificateId,
     appUrl,
@@ -150,14 +152,18 @@ export async function buildCertificatePdf(params: CertificateParams): Promise<js
   doc.setFontSize(11)
   doc.text(`Emitido por ${platformName}`, W / 2, afterTitle + 10, { align: 'center' })
 
-  // Carga horária e data
+  // Carga horária (opcional, por empresa) e data
   const infoY = afterTitle + 22
   doc.setFont('helvetica', 'normal')
   doc.setFontSize(10.5)
   doc.setTextColor('#9CA3AF')
-  doc.text(`Carga horária: ${workload}`, W / 2 - 4, infoY, { align: 'right' })
-  doc.text('|', W / 2, infoY, { align: 'center' })
-  doc.text(`Concluído em ${date}`, W / 2 + 4, infoY, { align: 'left' })
+  if (showWorkload) {
+    doc.text(`Carga horária: ${workload}`, W / 2 - 4, infoY, { align: 'right' })
+    doc.text('|', W / 2, infoY, { align: 'center' })
+    doc.text(`Concluído em ${date}`, W / 2 + 4, infoY, { align: 'left' })
+  } else {
+    doc.text(`Concluído em ${date}`, W / 2, infoY, { align: 'center' })
+  }
 
   // Linha separadora do rodapé
   doc.setDrawColor('#E5E7EB')

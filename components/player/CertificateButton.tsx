@@ -31,6 +31,7 @@ export function CertificateButton({
   secondaryColor,
   logoUrl,
   workloadMinutes,
+  showWorkload,
   alreadyIssued,
 }: {
   userId: string
@@ -43,6 +44,7 @@ export function CertificateButton({
   secondaryColor: string
   logoUrl: string | null
   workloadMinutes: number
+  showWorkload: boolean
   alreadyIssued: boolean
 }) {
   const router = useRouter()
@@ -83,6 +85,7 @@ export function CertificateButton({
         secondaryColor,
         logoBase64,
         workloadMinutes,
+        showWorkload,
         issuedAt: new Date(certRow.issued_at),
         certificateId: certRow.id,
         appUrl: window.location.origin,

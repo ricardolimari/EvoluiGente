@@ -22,6 +22,7 @@ export default async function ConfiguracoesPage() {
             logo_url: brand.logo_url,
             primary_color: brand.primary_color,
             secondary_color: brand.secondary_color,
+            show_workload_on_certificate: brand.show_workload_on_certificate,
           }}
         />
       </div>

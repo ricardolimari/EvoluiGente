@@ -48,6 +48,14 @@ export default async function TrailDetailPage({
     .eq('id', user!.company_id)
     .single()
 
+  const { data: brand } = await supabase
+    .from('brand_configs')
+    .select('show_workload_on_certificate')
+    .eq('company_id', user!.company_id)
+    .maybeSingle()
+
+  const showWorkloadField = brand?.show_workload_on_certificate ?? true
+
   // Ordena módulos e pílulas por order_index
   const modules = [...(t.modules ?? [])].sort((a, b) => a.order_index - b.order_index)
   modules.forEach((m) => {
@@ -119,6 +127,7 @@ export default async function TrailDetailPage({
                   nextIndex={module.pills.length}
                   trailId={t.id}
                   companyId={user!.company_id!}
+                  showWorkloadField={showWorkloadField}
                 />
               </div>
             </div>
