@@ -20,14 +20,31 @@ export interface CreateChargeResult {
   paymentUrl: string
 }
 
+export interface ResolvedWebhookEvent {
+  transactionId: string
+  status: 'paid' | 'refunded' | 'other'
+  externalReference: string | null
+}
+
+export interface WebhookSecrets {
+  /** Segredo/token configurado no cadastro do webhook (nem todo gateway usa — ex: Iugu não usa). */
+  webhookSecret: string | null
+  /** Credenciais completas da empresa (ex: API Key) — alguns gateways confirmam autenticidade
+   * re-consultando a própria API em vez de comparar um token no header. */
+  credentials: Record<string, string>
+}
+
 export interface PaymentGateway {
   createCharge(params: CreateChargeParams): Promise<CreateChargeResult>
-  /** Valida a assinatura/token do webhook recebido antes de processar o evento. */
-  verifyWebhookSignature(rawBody: string, headers: Headers, webhookSecret: string): boolean
-  /** Extrai o status normalizado do payload do webhook (paid | refunded | outro = ignorar). */
-  parseWebhookEvent(payload: unknown): {
-    transactionId: string
-    status: 'paid' | 'refunded' | 'other'
-    externalReference: string | null
-  } | null
+  /**
+   * Valida a autenticidade do webhook E extrai o evento normalizado numa única chamada —
+   * não dá pra sempre separar as duas etapas (a Iugu, por exemplo, só confirma autenticidade
+   * re-consultando a API, e essa mesma consulta já traz o status confiável).
+   * Retorna null se o evento não for autêntico ou não for reconhecido.
+   */
+  resolveWebhookEvent(
+    rawBody: string,
+    headers: Headers,
+    secrets: WebhookSecrets
+  ): Promise<ResolvedWebhookEvent | null>
 }

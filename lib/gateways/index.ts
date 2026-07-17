@@ -1,9 +1,11 @@
 import type { GatewayType } from '@/lib/types'
 import type { PaymentGateway } from './types'
 import { asaasGateway } from './asaas'
+import { iuguGateway } from './iugu'
 
 const GATEWAYS: Record<GatewayType, PaymentGateway> = {
   asaas: asaasGateway,
+  iugu: iuguGateway,
 }
 
 export function getGateway(type: GatewayType): PaymentGateway {
@@ -12,4 +14,4 @@ export function getGateway(type: GatewayType): PaymentGateway {
   return gateway
 }
 
-export type { PaymentGateway, CreateChargeParams, CreateChargeResult } from './types'
+export type { PaymentGateway, CreateChargeParams, CreateChargeResult, ResolvedWebhookEvent, WebhookSecrets } from './types'

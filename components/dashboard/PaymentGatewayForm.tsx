@@ -3,20 +3,32 @@
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { useToast } from '@/components/ui/Toast'
+import type { GatewayType } from '@/lib/types'
+
+const GATEWAYS: { id: GatewayType; label: string; apiKeyHint: string; needsWebhookSecret: boolean }[] = [
+  { id: 'asaas', label: 'Asaas', apiKeyHint: '$aact_...', needsWebhookSecret: true },
+  { id: 'iugu', label: 'Iugu', apiKeyHint: 'Token de API da conta Iugu', needsWebhookSecret: false },
+]
 
 export function PaymentGatewayForm({
+  initialGateway,
   maskedApiKey,
   maskedWebhookSecret,
 }: {
+  initialGateway: GatewayType
   maskedApiKey: string | null
   maskedWebhookSecret: string | null
 }) {
   const router = useRouter()
   const toast = useToast()
+  const [gatewayType, setGatewayType] = useState<GatewayType>(initialGateway)
   const [apiKey, setApiKey] = useState('')
   const [webhookSecret, setWebhookSecret] = useState('')
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
+
+  const gatewayInfo = GATEWAYS.find((g) => g.id === gatewayType)!
+  const sameGatewayAsSaved = gatewayType === initialGateway
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
@@ -26,7 +38,7 @@ export function PaymentGatewayForm({
     const res = await fetch('/api/dashboard/payment-gateway', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ apiKey, webhookSecret }),
+      body: JSON.stringify({ gatewayType, apiKey, webhookSecret }),
     })
 
     if (!res.ok) {
@@ -45,39 +57,75 @@ export function PaymentGatewayForm({
 
   return (
     <form onSubmit={handleSubmit} className="bg-white rounded-xl border border-gray-100 p-6 space-y-4">
-      <h2 className="text-base font-semibold text-gray-900">Conta Asaas</h2>
+      <h2 className="text-base font-semibold text-gray-900">Gateway de pagamento</h2>
+
+      <div className="flex gap-2">
+        {GATEWAYS.map((g) => (
+          <button
+            key={g.id}
+            type="button"
+            onClick={() => setGatewayType(g.id)}
+            className={`flex-1 text-sm font-medium px-3 py-2 rounded-lg border transition-colors ${
+              gatewayType === g.id
+                ? 'border-indigo-300 bg-indigo-50 text-indigo-700'
+                : 'border-gray-200 text-gray-600 hover:bg-gray-50'
+            }`}
+          >
+            {g.label}
+          </button>
+        ))}
+      </div>
 
       <div>
         <label className="block text-sm font-medium text-gray-700 mb-1">
-          API Key {maskedApiKey && <span className="text-gray-400 font-normal">— atual: {maskedApiKey}</span>}
+          API Key {sameGatewayAsSaved && maskedApiKey && (
+            <span className="text-gray-400 font-normal">— atual: {maskedApiKey}</span>
+          )}
         </label>
         <input
           type="password"
           value={apiKey}
           onChange={(e) => setApiKey(e.target.value)}
-          placeholder={maskedApiKey ? 'Deixe em branco para manter a atual' : '$aact_...'}
-          required={!maskedApiKey}
-          className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
-        />
-        <p className="text-xs text-gray-400 mt-1">Encontre em: Asaas → Integrações → Chave de API.</p>
-      </div>
-
-      <div>
-        <label className="block text-sm font-medium text-gray-700 mb-1">
-          Segredo do webhook {maskedWebhookSecret && <span className="text-gray-400 font-normal">— atual: {maskedWebhookSecret}</span>}
-        </label>
-        <input
-          type="password"
-          value={webhookSecret}
-          onChange={(e) => setWebhookSecret(e.target.value)}
-          placeholder={maskedWebhookSecret ? 'Deixe em branco para manter o atual' : 'Crie um token qualquer'}
-          required={!maskedWebhookSecret}
+          placeholder={sameGatewayAsSaved && maskedApiKey ? 'Deixe em branco para manter a atual' : gatewayInfo.apiKeyHint}
+          required={!(sameGatewayAsSaved && maskedApiKey)}
           className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
         />
         <p className="text-xs text-gray-400 mt-1">
-          Invente um token e cadastre o mesmo valor no webhook do Asaas, em &quot;Token de autenticação&quot;.
+          {gatewayType === 'asaas'
+            ? 'Encontre em: Asaas → Integrações → Chave de API.'
+            : 'Encontre em: Iugu → Configurações → API e Chaves.'}
         </p>
       </div>
+
+      {gatewayInfo.needsWebhookSecret && (
+        <div>
+          <label className="block text-sm font-medium text-gray-700 mb-1">
+            Segredo do webhook {sameGatewayAsSaved && maskedWebhookSecret && (
+              <span className="text-gray-400 font-normal">— atual: {maskedWebhookSecret}</span>
+            )}
+          </label>
+          <input
+            type="password"
+            value={webhookSecret}
+            onChange={(e) => setWebhookSecret(e.target.value)}
+            placeholder={
+              sameGatewayAsSaved && maskedWebhookSecret ? 'Deixe em branco para manter o atual' : 'Crie um token qualquer'
+            }
+            required={!(sameGatewayAsSaved && maskedWebhookSecret)}
+            className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+          />
+          <p className="text-xs text-gray-400 mt-1">
+            Invente um token e cadastre o mesmo valor no webhook do Asaas, em &quot;Token de autenticação&quot;.
+          </p>
+        </div>
+      )}
+
+      {gatewayType === 'iugu' && (
+        <div className="bg-blue-50 border border-blue-100 text-blue-700 text-xs rounded-lg px-3 py-2.5">
+          A Iugu não exige um segredo de webhook separado — a autenticidade de cada pagamento é
+          confirmada automaticamente com a própria API Key acima.
+        </div>
+      )}
 
       {error && (
         <div className="bg-red-50 border border-red-200 text-red-700 text-sm rounded-lg px-3 py-2">

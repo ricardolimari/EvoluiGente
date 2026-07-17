@@ -1,5 +1,5 @@
 export type UserRole = 'admin' | 'manager' | 'collaborator' | 'external'
-export type GatewayType = 'asaas'
+export type GatewayType = 'asaas' | 'iugu'
 export type PurchaseStatus = 'pending' | 'paid' | 'refunded'
 export type TrailStatus = 'draft' | 'published' | 'archived'
 export type PillType = 'video' | 'text' | 'quiz' | 'pdf'
@@ -81,7 +81,7 @@ export interface CompanyPaymentGateway {
   company_id: string
   gateway_type: GatewayType
   credentials: { ciphertext: string }
-  webhook_secret_encrypted: string
+  webhook_secret_encrypted: string | null
   active: boolean
   created_at: string
   updated_at: string

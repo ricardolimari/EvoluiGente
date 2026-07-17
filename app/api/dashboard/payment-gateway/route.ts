@@ -2,6 +2,9 @@ import { NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { encrypt } from '@/lib/crypto'
+import type { GatewayType } from '@/lib/types'
+
+const VALID_GATEWAYS: GatewayType[] = ['asaas', 'iugu']
 
 export async function POST(request: Request) {
   const supabase = await createClient()
@@ -20,34 +23,49 @@ export async function POST(request: Request) {
   }
 
   const body = await request.json().catch(() => null)
+  const gatewayType = body?.gatewayType as GatewayType | undefined
   const apiKeyInput = (body?.apiKey ?? '').trim()
   const webhookSecretInput = (body?.webhookSecret ?? '').trim()
+
+  if (!gatewayType || !VALID_GATEWAYS.includes(gatewayType)) {
+    return NextResponse.json({ error: 'Gateway inválido.' }, { status: 400 })
+  }
+
+  // A Iugu não usa segredo de webhook — a autenticidade é confirmada re-consultando a API dela
+  const needsWebhookSecret = gatewayType === 'asaas'
 
   const admin = createAdminClient()
 
   // Campo em branco = mantém o valor já salvo (o form não reexibe o segredo em texto puro)
   const { data: existing } = await admin
     .from('company_payment_gateways')
-    .select('credentials, webhook_secret_encrypted')
+    .select('gateway_type, credentials, webhook_secret_encrypted')
     .eq('company_id', caller.company_id)
     .maybeSingle()
 
-  if ((!apiKeyInput && !existing) || (!webhookSecretInput && !existing)) {
-    return NextResponse.json({ error: 'Preencha a API Key e o segredo do webhook.' }, { status: 400 })
+  const sameGateway = existing?.gateway_type === gatewayType
+
+  if (!apiKeyInput && !(sameGateway && existing)) {
+    return NextResponse.json({ error: 'Preencha a API Key.' }, { status: 400 })
+  }
+  if (needsWebhookSecret && !webhookSecretInput && !(sameGateway && existing?.webhook_secret_encrypted)) {
+    return NextResponse.json({ error: 'Preencha o segredo do webhook.' }, { status: 400 })
   }
 
   const credentials = apiKeyInput
     ? { ciphertext: encrypt(JSON.stringify({ apiKey: apiKeyInput })) }
     : existing!.credentials
 
-  const webhookSecretEncrypted = webhookSecretInput
-    ? encrypt(webhookSecretInput)
-    : existing!.webhook_secret_encrypted
+  const webhookSecretEncrypted = !needsWebhookSecret
+    ? null
+    : webhookSecretInput
+      ? encrypt(webhookSecretInput)
+      : (sameGateway ? existing?.webhook_secret_encrypted ?? null : null)
 
   const { error } = await admin.from('company_payment_gateways').upsert(
     {
       company_id: caller.company_id,
-      gateway_type: 'asaas',
+      gateway_type: gatewayType,
       credentials,
       webhook_secret_encrypted: webhookSecretEncrypted,
       active: true,

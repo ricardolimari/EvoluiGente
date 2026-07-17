@@ -3,6 +3,7 @@ import { getCurrentUser } from '@/lib/auth'
 import { createClient } from '@/lib/supabase/server'
 import { decrypt } from '@/lib/crypto'
 import { PaymentGatewayForm } from '@/components/dashboard/PaymentGatewayForm'
+import type { GatewayType } from '@/lib/types'
 
 function maskSecret(plaintext: string): string {
   if (plaintext.length <= 4) return '••••'
@@ -27,26 +28,30 @@ export default async function PagamentosPage() {
     try {
       const credentials = JSON.parse(decrypt(gateway.credentials.ciphertext)) as { apiKey: string }
       maskedApiKey = maskSecret(credentials.apiKey)
-      maskedWebhookSecret = maskSecret(decrypt(gateway.webhook_secret_encrypted))
+      if (gateway.webhook_secret_encrypted) {
+        maskedWebhookSecret = maskSecret(decrypt(gateway.webhook_secret_encrypted))
+      }
     } catch {
       // credenciais corrompidas ou chave de criptografia trocada — trata como não configurado
     }
   }
 
+  const initialGateway: GatewayType = (gateway?.gateway_type as GatewayType) ?? 'asaas'
   const webhookUrl = `${process.env.NEXT_PUBLIC_APP_URL ?? 'https://evoluigente.vercel.app'}/api/webhooks/external-sales/${user.company_id}`
 
   return (
     <div className="max-w-2xl">
       <h1 className="text-2xl font-bold text-gray-900">Pagamentos — Evolui Store</h1>
       <p className="text-gray-500 mt-1">
-        Configure sua própria conta Asaas para vender trilhas ao público. O dinheiro cai
+        Configure sua própria conta Asaas ou Iugu para vender trilhas ao público. O dinheiro cai
         direto na sua conta — o EvoluiGente nunca intermedia o pagamento.
       </p>
 
       <div className="mt-6 bg-white rounded-xl border border-gray-100 p-6">
         <p className="text-sm font-medium text-gray-700 mb-1">URL do webhook</p>
         <p className="text-xs text-gray-500 mb-2">
-          Cadastre essa URL no painel do Asaas (Integrações → Webhooks) com o mesmo segredo informado abaixo.
+          Cadastre essa URL no painel do seu gateway (Asaas: Integrações → Webhooks. Iugu: Configurações →
+          Integrações → Gatilhos).
         </p>
         <code className="block bg-gray-50 border border-gray-200 rounded-lg px-3 py-2 text-xs text-gray-700 break-all">
           {webhookUrl}
@@ -54,7 +59,11 @@ export default async function PagamentosPage() {
       </div>
 
       <div className="mt-6">
-        <PaymentGatewayForm maskedApiKey={maskedApiKey} maskedWebhookSecret={maskedWebhookSecret} />
+        <PaymentGatewayForm
+          initialGateway={initialGateway}
+          maskedApiKey={maskedApiKey}
+          maskedWebhookSecret={maskedWebhookSecret}
+        />
       </div>
     </div>
   )

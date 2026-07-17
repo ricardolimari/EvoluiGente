@@ -17,7 +17,7 @@ export async function POST(
 
   const { data: gatewayConfig } = await admin
     .from('company_payment_gateways')
-    .select('gateway_type, webhook_secret_encrypted')
+    .select('gateway_type, credentials, webhook_secret_encrypted')
     .eq('company_id', company_id)
     .eq('active', true)
     .maybeSingle()
@@ -27,16 +27,18 @@ export async function POST(
   }
 
   const gateway = getGateway(gatewayConfig.gateway_type as GatewayType)
-  const webhookSecret = decrypt(gatewayConfig.webhook_secret_encrypted)
+  const credentials = JSON.parse(decrypt(gatewayConfig.credentials.ciphertext)) as Record<string, string>
+  const webhookSecret = gatewayConfig.webhook_secret_encrypted
+    ? decrypt(gatewayConfig.webhook_secret_encrypted)
+    : null
 
-  if (!gateway.verifyWebhookSignature(rawBody, request.headers, webhookSecret)) {
-    return NextResponse.json({ error: 'Assinatura inválida.' }, { status: 401 })
-  }
+  // resolveWebhookEvent já cuida de validar autenticidade E extrair o evento —
+  // algumas integrações (ex: Iugu) só confirmam autenticidade re-consultando a
+  // própria API, então as duas etapas não dá pra separar de forma genérica.
+  // Requisição não autêntica/irreconhecível: responde 200 sem detalhar o motivo
+  // (evita vazar informação útil pra um atacante tentando forjar eventos).
+  const event = await gateway.resolveWebhookEvent(rawBody, request.headers, { webhookSecret, credentials })
 
-  const payload = JSON.parse(rawBody)
-  const event = gateway.parseWebhookEvent(payload)
-
-  // Evento que não conhecemos ou que não é confirmação de pagamento: só confirma recebimento
   if (!event || event.status !== 'paid' || !event.externalReference) {
     return NextResponse.json({ ok: true })
   }

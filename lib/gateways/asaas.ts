@@ -1,4 +1,4 @@
-import type { PaymentGateway, CreateChargeParams, CreateChargeResult } from './types'
+import type { PaymentGateway, CreateChargeParams, CreateChargeResult, WebhookSecrets, ResolvedWebhookEvent } from './types'
 
 const ASAAS_BASE_URL = 'https://api.asaas.com/v3'
 
@@ -50,25 +50,27 @@ export const asaasGateway: PaymentGateway = {
     return { transactionId: data.id, paymentUrl: data.invoiceUrl }
   },
 
-  verifyWebhookSignature(_rawBody: string, headers: Headers, webhookSecret: string): boolean {
+  async resolveWebhookEvent(
+    rawBody: string,
+    headers: Headers,
+    secrets: WebhookSecrets
+  ): Promise<ResolvedWebhookEvent | null> {
     // O Asaas envia de volta o token configurado no cadastro do webhook nesse header
     const token = headers.get('asaas-access-token')
-    return !!token && token === webhookSecret
-  },
+    if (!token || !secrets.webhookSecret || token !== secrets.webhookSecret) return null
 
-  parseWebhookEvent(payload: unknown) {
-    const body = payload as { event?: string; payment?: { id?: string; externalReference?: string } }
+    const body = JSON.parse(rawBody) as { event?: string; payment?: { id?: string; externalReference?: string } }
     const transactionId = body.payment?.id
     if (!transactionId) return null
 
     const externalReference = body.payment?.externalReference ?? null
 
     if (body.event === 'PAYMENT_CONFIRMED' || body.event === 'PAYMENT_RECEIVED') {
-      return { transactionId, status: 'paid' as const, externalReference }
+      return { transactionId, status: 'paid', externalReference }
     }
     if (body.event === 'PAYMENT_REFUNDED') {
-      return { transactionId, status: 'refunded' as const, externalReference }
+      return { transactionId, status: 'refunded', externalReference }
     }
-    return { transactionId, status: 'other' as const, externalReference }
+    return { transactionId, status: 'other', externalReference }
   },
 }
