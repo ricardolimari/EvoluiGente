@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
 import { buildCertificatePdf, CERTIFICATE_TEMPLATES, type CertificateTemplate } from '@/lib/certificate'
@@ -34,13 +34,15 @@ export function BrandConfigForm({
   const [message, setMessage] = useState<{ type: 'ok' | 'err'; text: string } | null>(null)
   const [certPreviewUrl, setCertPreviewUrl] = useState<string | null>(null)
   const [certLoading, setCertLoading] = useState(false)
+  const [modalOpen, setModalOpen] = useState(false)
+  const [maximized, setMaximized] = useState(false)
 
   function handleLogoChange(file: File | null) {
     setLogoFile(file)
     setLogoPreview(file ? URL.createObjectURL(file) : logoUrl)
   }
 
-  async function handlePreviewCertificate() {
+  async function generatePreview(templateOverride?: CertificateTemplate) {
     setCertLoading(true)
     try {
       let logoBase64: string | null = null
@@ -56,7 +58,7 @@ export function BrandConfigForm({
       }
 
       const doc = await buildCertificatePdf({
-        template,
+        template: templateOverride ?? template,
         collaboratorName: 'Fulano de Tal',
         trailTitle: 'Trilha de Exemplo',
         platformName: platformName || 'Minha Plataforma',
@@ -70,12 +72,31 @@ export function BrandConfigForm({
         appUrl: window.location.origin,
       })
 
-      if (certPreviewUrl) URL.revokeObjectURL(certPreviewUrl)
+      setCertPreviewUrl((prev) => {
+        if (prev) URL.revokeObjectURL(prev)
+        return null
+      })
       const blob = doc.output('blob')
       setCertPreviewUrl(URL.createObjectURL(blob))
     } finally {
       setCertLoading(false)
     }
+  }
+
+  function handleSelectTemplate(id: CertificateTemplate) {
+    setTemplate(id)
+    generatePreview(id)
+  }
+
+  // Gera a miniatura do modelo já salvo assim que a página carrega
+  useEffect(() => {
+    generatePreview()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
+  function closeModal() {
+    setModalOpen(false)
+    setMaximized(false)
   }
 
   async function handleSave(e: React.FormEvent) {
@@ -210,7 +231,7 @@ export function BrandConfigForm({
               <button
                 key={t.id}
                 type="button"
-                onClick={() => setTemplate(t.id)}
+                onClick={() => handleSelectTemplate(t.id)}
                 title={t.description}
                 className={`text-left px-3 py-2.5 rounded-lg border text-sm font-medium transition-colors ${
                   template === t.id
@@ -306,32 +327,69 @@ export function BrandConfigForm({
           </div>
         </div>
 
+        <p className="text-sm font-medium text-gray-700 mt-4 mb-2">Certificado — {CERTIFICATE_TEMPLATES.find((t) => t.id === template)?.label}</p>
+        {certPreviewUrl ? (
+          <button
+            type="button"
+            onClick={() => setModalOpen(true)}
+            className="relative w-full h-40 rounded-xl border border-gray-200 overflow-hidden group cursor-pointer bg-gray-50"
+            title="Clique para ampliar"
+          >
+            <iframe src={certPreviewUrl} className="w-full h-full pointer-events-none" title="Miniatura do certificado" />
+            <div className="absolute inset-0 bg-black/0 group-hover:bg-black/10 transition-colors flex items-center justify-center">
+              <span className="opacity-0 group-hover:opacity-100 transition-opacity bg-white/90 text-gray-700 text-xs font-medium px-3 py-1.5 rounded-lg shadow-sm">
+                🔍 Clique para ampliar
+              </span>
+            </div>
+          </button>
+        ) : (
+          <div className="w-full h-40 rounded-xl border border-dashed border-gray-300 flex items-center justify-center text-sm text-gray-400">
+            {certLoading ? 'Gerando...' : 'Selecione um modelo acima para pré-visualizar'}
+          </div>
+        )}
         <button
           type="button"
-          onClick={handlePreviewCertificate}
+          onClick={() => generatePreview()}
           disabled={certLoading}
-          className="mt-3 w-full text-sm font-medium px-4 py-2 rounded-lg border border-gray-300 text-gray-700 hover:bg-gray-50 transition-colors disabled:opacity-50"
+          className="mt-2 w-full text-sm font-medium px-4 py-2 rounded-lg border border-gray-300 text-gray-700 hover:bg-gray-50 transition-colors disabled:opacity-50"
         >
-          {certLoading ? 'Gerando...' : '🏆 Pré-visualizar certificado'}
+          {certLoading ? 'Atualizando...' : '🔄 Atualizar pré-visualização'}
         </button>
       </div>
 
-      {certPreviewUrl && (
-        <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50 p-4">
-          <div className="bg-white rounded-2xl shadow-lg w-full max-w-4xl h-[85vh] flex flex-col">
+      {modalOpen && certPreviewUrl && (
+        <div
+          className={`fixed inset-0 bg-black/40 flex items-center justify-center z-50 ${maximized ? '' : 'p-4'}`}
+        >
+          <div
+            className={`bg-white flex flex-col ${
+              maximized ? 'w-screen h-screen rounded-none' : 'rounded-2xl shadow-lg w-full max-w-4xl h-[85vh]'
+            }`}
+          >
             <div className="flex items-center justify-between px-5 py-3 border-b border-gray-100">
               <p className="text-sm font-medium text-gray-900">Pré-visualização do certificado</p>
-              <button
-                onClick={() => {
-                  URL.revokeObjectURL(certPreviewUrl)
-                  setCertPreviewUrl(null)
-                }}
-                className="text-gray-400 hover:text-gray-700 text-xl leading-none"
-              >
-                ✕
-              </button>
+              <div className="flex items-center gap-3">
+                <button
+                  onClick={() => setMaximized((v) => !v)}
+                  title={maximized ? 'Restaurar' : 'Maximizar'}
+                  className="text-gray-400 hover:text-gray-700 text-lg leading-none"
+                >
+                  {maximized ? '🗗' : '⛶'}
+                </button>
+                <button
+                  onClick={closeModal}
+                  title="Fechar"
+                  className="text-gray-400 hover:text-gray-700 text-xl leading-none"
+                >
+                  ✕
+                </button>
+              </div>
             </div>
-            <iframe src={certPreviewUrl} className="flex-1 rounded-b-2xl" title="Pré-visualização do certificado" />
+            <iframe
+              src={certPreviewUrl}
+              className={`flex-1 ${maximized ? '' : 'rounded-b-2xl'}`}
+              title="Pré-visualização do certificado"
+            />
           </div>
         </div>
       )}
