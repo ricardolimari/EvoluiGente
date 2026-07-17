@@ -76,11 +76,12 @@ export function BrandConfigForm({
       return
     }
 
-    // 3) Sincroniza o nome da empresa (exibido no painel do Super Admin) com o nome da plataforma
-    await supabase
-      .from('companies')
-      .update({ name: platformName.trim() || 'Minha Plataforma' })
-      .eq('id', companyId)
+    // 3) Sincroniza nome + slug da empresa (painel do Super Admin e URL pública da Evolui Store)
+    await fetch('/api/dashboard/company-name', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name: platformName.trim() || 'Minha Plataforma' }),
+    })
 
     setLogoUrl(finalLogoUrl)
     setLogoFile(null)
