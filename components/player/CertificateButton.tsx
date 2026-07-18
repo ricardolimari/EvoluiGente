@@ -57,6 +57,13 @@ export function CertificateButton({
     setLoading(true)
     setError(null)
 
+    // Abre a aba em branco já na resposta síncrona ao clique — no mobile
+    // (iOS Safari/Chrome), abrir/redirecionar uma aba depois de vários
+    // `await` perde a associação com o gesto do usuário e é bloqueado
+    // silenciosamente. Preencher essa aba só depois de pronta preserva o
+    // gesto e evita que a pré-visualização não abra.
+    const previewTab = window.open('', '_blank')
+
     try {
       const supabase = createClient()
 
@@ -103,6 +110,7 @@ export function CertificateButton({
         .upload(path, blob, { contentType: 'application/pdf', upsert: true })
 
       if (upErr) {
+        previewTab?.close()
         setError(`Erro ao salvar o certificado: ${upErr.message}`)
         setLoading(false)
         return
@@ -110,10 +118,18 @@ export function CertificateButton({
 
       await supabase.from('certificates').update({ certificate_url: path }).eq('id', certRow.id)
 
-      doc.save(`certificado-${trailTitle}.pdf`)
+      const blobUrl = URL.createObjectURL(blob)
+      if (previewTab) {
+        previewTab.location.href = blobUrl
+      } else {
+        // Pop-up bloqueado mesmo com a abertura síncrona: cai para o
+        // download direto, que ainda funciona na maioria dos navegadores.
+        doc.save(`certificado-${trailTitle}.pdf`)
+      }
       setLoading(false)
       if (!alreadyIssued) router.refresh()
     } catch {
+      previewTab?.close()
       setError('Erro ao gerar o certificado.')
       setLoading(false)
     }
