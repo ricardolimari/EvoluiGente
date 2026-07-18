@@ -36,6 +36,15 @@ export function BrandConfigForm({
   const [certLoading, setCertLoading] = useState(false)
   const [modalOpen, setModalOpen] = useState(false)
   const [maximized, setMaximized] = useState(false)
+  const [isMobile, setIsMobile] = useState(false)
+
+  // Navegadores mobile (iOS Safari, Chrome Android) não têm visualizador de
+  // PDF embutido para <iframe>/<object> — o PDF simplesmente não aparece.
+  // Nesses casos abrimos o PDF numa aba nova (visualizador nativo do
+  // aparelho) em vez do modal com iframe usado no desktop.
+  useEffect(() => {
+    setIsMobile(/iPhone|iPad|iPod|Android/i.test(navigator.userAgent))
+  }, [])
 
   function handleLogoChange(file: File | null) {
     setLogoFile(file)
@@ -97,6 +106,15 @@ export function BrandConfigForm({
   function closeModal() {
     setModalOpen(false)
     setMaximized(false)
+  }
+
+  function openPreview() {
+    if (!certPreviewUrl) return
+    if (isMobile) {
+      window.open(certPreviewUrl, '_blank')
+    } else {
+      setModalOpen(true)
+    }
   }
 
   async function handleSave(e: React.FormEvent) {
@@ -331,20 +349,29 @@ export function BrandConfigForm({
         {certPreviewUrl ? (
           <button
             type="button"
-            onClick={() => setModalOpen(true)}
+            onClick={openPreview}
             className="relative w-full h-40 rounded-xl border border-gray-200 overflow-hidden group cursor-pointer bg-gray-50"
-            title="Clique para ampliar"
+            title={isMobile ? 'Toque para abrir o certificado' : 'Clique para ampliar'}
           >
-            <iframe
-              src={`${certPreviewUrl}#toolbar=0&navpanes=0&view=Fit`}
-              className="w-full h-full pointer-events-none"
-              title="Miniatura do certificado"
-            />
-            <div className="absolute inset-0 bg-black/0 group-hover:bg-black/10 transition-colors flex items-center justify-center">
-              <span className="opacity-0 group-hover:opacity-100 transition-opacity bg-white/90 text-gray-700 text-xs font-medium px-3 py-1.5 rounded-lg shadow-sm">
-                🔍 Clique para ampliar
-              </span>
-            </div>
+            {isMobile ? (
+              <div className="w-full h-full flex flex-col items-center justify-center gap-1 text-gray-500">
+                <span className="text-3xl">📄</span>
+                <span className="text-xs font-medium">Toque para abrir o certificado</span>
+              </div>
+            ) : (
+              <>
+                <iframe
+                  src={`${certPreviewUrl}#toolbar=0&navpanes=0&view=Fit`}
+                  className="w-full h-full pointer-events-none"
+                  title="Miniatura do certificado"
+                />
+                <div className="absolute inset-0 bg-black/0 group-hover:bg-black/10 transition-colors flex items-center justify-center">
+                  <span className="opacity-0 group-hover:opacity-100 transition-opacity bg-white/90 text-gray-700 text-xs font-medium px-3 py-1.5 rounded-lg shadow-sm">
+                    🔍 Clique para ampliar
+                  </span>
+                </div>
+              </>
+            )}
           </button>
         ) : (
           <div className="w-full h-40 rounded-xl border border-dashed border-gray-300 flex items-center justify-center text-sm text-gray-400">
