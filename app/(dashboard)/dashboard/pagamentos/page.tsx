@@ -43,7 +43,7 @@ export default async function PagamentosPage() {
     <div className="max-w-2xl">
       <h1 className="text-2xl font-bold text-gray-900">Pagamentos — Evolui Store</h1>
       <p className="text-gray-500 mt-1">
-        Configure sua própria conta Asaas ou Iugu para vender trilhas ao público. O dinheiro cai
+        Configure sua própria conta Asaas, Iugu ou Pagar.me para vender trilhas ao público. O dinheiro cai
         direto na sua conta — o EvoluiGente nunca intermedia o pagamento.
       </p>
 
@@ -51,7 +51,7 @@ export default async function PagamentosPage() {
         <p className="text-sm font-medium text-gray-700 mb-1">URL do webhook</p>
         <p className="text-xs text-gray-500 mb-2">
           Cadastre essa URL no painel do seu gateway (Asaas: Integrações → Webhooks. Iugu: Configurações →
-          Integrações → Gatilhos).
+          Integrações → Gatilhos. Pagar.me: Configurações → Webhooks).
         </p>
         <code className="block bg-gray-50 border border-gray-200 rounded-lg px-3 py-2 text-xs text-gray-700 break-all">
           {webhookUrl}

@@ -8,6 +8,7 @@ import type { GatewayType } from '@/lib/types'
 const GATEWAYS: { id: GatewayType; label: string; apiKeyHint: string; needsWebhookSecret: boolean }[] = [
   { id: 'asaas', label: 'Asaas', apiKeyHint: '$aact_...', needsWebhookSecret: true },
   { id: 'iugu', label: 'Iugu', apiKeyHint: 'Token de API da conta Iugu', needsWebhookSecret: false },
+  { id: 'pagarme', label: 'Pagar.me', apiKeyHint: 'sk_...', needsWebhookSecret: true },
 ]
 
 export function PaymentGatewayForm({
@@ -91,9 +92,9 @@ export function PaymentGatewayForm({
           className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
         />
         <p className="text-xs text-gray-400 mt-1">
-          {gatewayType === 'asaas'
-            ? 'Encontre em: Asaas → Integrações → Chave de API.'
-            : 'Encontre em: Iugu → Configurações → API e Chaves.'}
+          {gatewayType === 'asaas' && 'Encontre em: Asaas → Integrações → Chave de API.'}
+          {gatewayType === 'iugu' && 'Encontre em: Iugu → Configurações → API e Chaves.'}
+          {gatewayType === 'pagarme' && 'Encontre em: Pagar.me → Configurações → Chaves de API (use a Secret Key).'}
         </p>
       </div>
 
@@ -115,7 +116,10 @@ export function PaymentGatewayForm({
             className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
           />
           <p className="text-xs text-gray-400 mt-1">
-            Invente um token e cadastre o mesmo valor no webhook do Asaas, em &quot;Token de autenticação&quot;.
+            {gatewayType === 'asaas' &&
+              'Invente um token e cadastre o mesmo valor no webhook do Asaas, em "Token de autenticação".'}
+            {gatewayType === 'pagarme' &&
+              'Invente um segredo e cadastre o mesmo valor ao criar o webhook na Pagar.me — ele assina os eventos com esse segredo.'}
           </p>
         </div>
       )}
