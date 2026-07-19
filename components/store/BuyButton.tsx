@@ -6,6 +6,7 @@ export function BuyButton({ slug }: { slug: string }) {
   const [open, setOpen] = useState(false)
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
+  const [document, setDocument] = useState('')
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
@@ -17,7 +18,7 @@ export function BuyButton({ slug }: { slug: string }) {
     const res = await fetch(`/api/checkout/${slug}`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ name, email }),
+      body: JSON.stringify({ name, email, document }),
     })
     const data = await res.json()
 
@@ -68,6 +69,20 @@ export function BuyButton({ slug }: { slug: string }) {
                   required
                   className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
                 />
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">CPF ou CNPJ</label>
+                <input
+                  type="text"
+                  inputMode="numeric"
+                  value={document}
+                  onChange={(e) => setDocument(e.target.value.replace(/\D/g, '').slice(0, 14))}
+                  placeholder="Somente números"
+                  required
+                  minLength={11}
+                  className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                />
+                <p className="text-xs text-gray-400 mt-1">Exigido pelo gateway de pagamento para emitir a cobrança.</p>
               </div>
 
               {error && (

@@ -9,6 +9,8 @@ export interface CreateChargeParams {
   description: string
   customerName: string
   customerEmail: string
+  /** CPF ou CNPJ do comprador, somente dígitos — exigido pelos gateways para emitir a cobrança/NF. */
+  customerDocument: string
   /** Usado para correlacionar o webhook de volta com a compra (trailId + email, etc). */
   externalReference: string
 }

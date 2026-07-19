@@ -33,6 +33,8 @@ export const iuguGateway: PaymentGateway = {
         // cartão + boleto + Pix ao mesmo tempo, deixando o comprador escolher
         payable_with: ['credit_card', 'bank_slip', 'pix'],
         items: [{ description: params.description, quantity: 1, price_cents: params.amountCents }],
+        // A Iugu exige nome + cpf_cnpj do pagador para métodos como Pix
+        payer: { name: params.customerName, cpf_cnpj: params.customerDocument },
         // "external_reference" da Iugu tem limite de 60 caracteres — usamos
         // custom_variables (sem esse limite) pra guardar a referência completa
         custom_variables: [{ name: 'external_reference', value: params.externalReference }],

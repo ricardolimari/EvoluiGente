@@ -31,7 +31,12 @@ export const pagarmeGateway: PaymentGateway = {
           items: [{ amount: params.amountCents, description: params.description, quantity: 1 }],
         },
         customer_settings: {
-          customer: { name: params.customerName, email: params.customerEmail },
+          customer: {
+            name: params.customerName,
+            email: params.customerEmail,
+            type: params.customerDocument.length === 14 ? 'company' : 'individual',
+            document: params.customerDocument,
+          },
         },
       }),
     })

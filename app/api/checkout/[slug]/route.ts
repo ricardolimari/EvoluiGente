@@ -12,9 +12,13 @@ export async function POST(
   const body = await request.json().catch(() => null)
   const name = (body?.name ?? '').trim()
   const email = (body?.email ?? '').trim().toLowerCase()
+  const document = (body?.document ?? '').replace(/\D/g, '')
 
   if (!name || !email) {
     return NextResponse.json({ error: 'Preencha nome e e-mail.' }, { status: 400 })
+  }
+  if (document.length !== 11 && document.length !== 14) {
+    return NextResponse.json({ error: 'Informe um CPF ou CNPJ válido.' }, { status: 400 })
   }
 
   const admin = createAdminClient()
@@ -59,6 +63,7 @@ export async function POST(
       description: `Acesso — ${trail.title}`,
       customerName: name,
       customerEmail: email,
+      customerDocument: document,
       externalReference,
     })
 
