@@ -56,6 +56,45 @@ export function passwordResetEmail({
 `
 }
 
+function escapeHtml(value: string): string {
+  return value
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;')
+}
+
+export function improvementSuggestionEmail({
+  fullName,
+  email,
+  role,
+  companyName,
+  message,
+}: {
+  fullName: string
+  email: string
+  role: string
+  companyName: string | null
+  message: string
+}) {
+  return `
+<div style="font-family: -apple-system, Arial, sans-serif; max-width: 480px; margin: 0 auto; padding: 32px 24px; color: #1f2937;">
+  <h1 style="font-size: 20px; margin: 0 0 16px;">Nova sugestão de melhoria</h1>
+  <p style="font-size: 13px; line-height: 1.6; color: #4b5563; margin: 0 0 4px;">
+    <strong>De:</strong> ${fullName} (${email})
+  </p>
+  <p style="font-size: 13px; line-height: 1.6; color: #4b5563; margin: 0 0 4px;">
+    <strong>Papel:</strong> ${role}
+  </p>
+  <p style="font-size: 13px; line-height: 1.6; color: #4b5563; margin: 0 0 16px;">
+    <strong>Empresa:</strong> ${companyName ?? '—'}
+  </p>
+  <div style="background: #f9fafb; border: 1px solid #e5e7eb; border-radius: 8px; padding: 16px; white-space: pre-wrap; font-size: 14px; line-height: 1.6; color: #1f2937;">${escapeHtml(message)}</div>
+</div>
+`
+}
+
 export function externalPurchaseAccessEmail({
   fullName,
   trailTitle,

@@ -4,6 +4,7 @@ import { getBrandConfig } from '@/lib/brand'
 import { Sidebar } from '@/components/dashboard/Sidebar'
 import { UserMenu } from '@/components/dashboard/UserMenu'
 import { ImpersonationBanner } from '@/components/ImpersonationBanner'
+import { SuggestionButton } from '@/components/SuggestionButton'
 
 export default async function DashboardLayout({
   children,
@@ -43,6 +44,8 @@ export default async function DashboardLayout({
         {/* Conteúdo da página */}
         <main className="flex-1 overflow-y-auto p-4 sm:p-6">{children}</main>
       </div>
+
+      <SuggestionButton />
     </div>
   )
 }

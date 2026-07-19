@@ -4,6 +4,7 @@ import { getBrandConfig, DEFAULT_BRAND } from '@/lib/brand'
 import { createClient } from '@/lib/supabase/server'
 import { ImpersonationBanner } from '@/components/ImpersonationBanner'
 import { PlayerHeaderNav } from '@/components/player/PlayerHeaderNav'
+import { SuggestionButton } from '@/components/SuggestionButton'
 
 export default async function PlayerLayout({
   children,
@@ -67,6 +68,9 @@ export default async function PlayerLayout({
       <div className="h-1" style={{ backgroundColor: 'var(--color-secondary)' }} />
 
       <main className="max-w-3xl mx-auto px-4 py-8">{children}</main>
+
+      {/* Sugestão de melhoria é exclusiva de colaborador interno, não de aluno externo */}
+      {user.role === 'collaborator' && <SuggestionButton />}
     </div>
   )
 }

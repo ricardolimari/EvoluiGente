@@ -161,6 +161,14 @@ export interface Progress {
   updated_at: string
 }
 
+export interface ImprovementSuggestion {
+  id: string
+  user_id: string
+  company_id: string | null
+  message: string
+  created_at: string
+}
+
 export interface Certificate {
   id: string
   enrollment_id: string
