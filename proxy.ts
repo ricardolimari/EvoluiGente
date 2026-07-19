@@ -44,6 +44,11 @@ export async function proxy(request: NextRequest) {
     return supabaseResponse
   }
 
+  // Página pública de venda de curso da Evolui Store — acessível sem login
+  if (/^\/[^/]+\/cursos\/[^/]+$/.test(pathname)) {
+    return supabaseResponse
+  }
+
   // Rotas protegidas — exige autenticação
   if (!user) {
     return NextResponse.redirect(new URL('/login', request.url))
