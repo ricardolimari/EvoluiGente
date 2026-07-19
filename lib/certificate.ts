@@ -32,7 +32,7 @@ export type CertificateParams = {
   issuedAt: Date
   /** ID real da linha em `certificates` — usado para montar o link de validação/QR Code. */
   certificateId: string
-  /** Ex: https://evoluigente.vercel.app */
+  /** Ex: https://evoluigente.com.br */
   appUrl: string
 }
 

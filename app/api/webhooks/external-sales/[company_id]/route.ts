@@ -139,7 +139,7 @@ export async function POST(
   // 5) Envia e-mail de acesso (best-effort — não bloqueia a confirmação do webhook)
   try {
     const { data: trail } = await admin.from('trails').select('title').eq('id', trailId).single()
-    const appUrl = process.env.NEXT_PUBLIC_APP_URL ?? 'https://evoluigente.vercel.app'
+    const appUrl = process.env.NEXT_PUBLIC_APP_URL ?? 'https://evoluigente.com.br'
 
     const { data: link } = await admin.auth.admin.generateLink({
       type: 'recovery',

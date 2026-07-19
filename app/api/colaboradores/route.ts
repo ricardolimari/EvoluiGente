@@ -107,7 +107,7 @@ export async function POST(request: Request) {
         email,
         password,
         platformName: brand?.platform_name ?? 'EvoluiGente',
-        loginUrl: `${process.env.NEXT_PUBLIC_APP_URL ?? 'https://evoluigente.vercel.app'}/login`,
+        loginUrl: `${process.env.NEXT_PUBLIC_APP_URL ?? 'https://evoluigente.com.br'}/login`,
       }),
     })
   } catch (emailError) {

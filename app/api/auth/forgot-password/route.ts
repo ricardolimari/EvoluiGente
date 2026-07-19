@@ -12,7 +12,7 @@ export async function POST(request: Request) {
   }
 
   const admin = createAdminClient()
-  const appUrl = process.env.NEXT_PUBLIC_APP_URL ?? 'https://evoluigente.vercel.app'
+  const appUrl = process.env.NEXT_PUBLIC_APP_URL ?? 'https://evoluigente.com.br'
 
   // Sempre responde OK (mesmo se o e-mail não existir) para não revelar quais contas existem
   try {

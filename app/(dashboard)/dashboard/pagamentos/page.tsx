@@ -37,7 +37,7 @@ export default async function PagamentosPage() {
   }
 
   const initialGateway: GatewayType = (gateway?.gateway_type as GatewayType) ?? 'asaas'
-  const webhookUrl = `${process.env.NEXT_PUBLIC_APP_URL ?? 'https://evoluigente.vercel.app'}/api/webhooks/external-sales/${user.company_id}`
+  const webhookUrl = `${process.env.NEXT_PUBLIC_APP_URL ?? 'https://evoluigente.com.br'}/api/webhooks/external-sales/${user.company_id}`
 
   return (
     <div className="max-w-2xl">
@@ -47,22 +47,12 @@ export default async function PagamentosPage() {
         direto na sua conta — o EvoluiGente nunca intermedia o pagamento.
       </p>
 
-      <div className="mt-6 bg-white rounded-xl border border-gray-100 p-6">
-        <p className="text-sm font-medium text-gray-700 mb-1">URL do webhook</p>
-        <p className="text-xs text-gray-500 mb-2">
-          Cadastre essa URL no painel do seu gateway (Asaas: Integrações → Webhooks. Iugu: Configurações →
-          Integrações → Gatilhos. Pagar.me: Configurações → Webhooks).
-        </p>
-        <code className="block bg-gray-50 border border-gray-200 rounded-lg px-3 py-2 text-xs text-gray-700 break-all">
-          {webhookUrl}
-        </code>
-      </div>
-
       <div className="mt-6">
         <PaymentGatewayForm
           initialGateway={initialGateway}
           maskedApiKey={maskedApiKey}
           maskedWebhookSecret={maskedWebhookSecret}
+          webhookUrl={webhookUrl}
         />
       </div>
     </div>

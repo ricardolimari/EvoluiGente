@@ -20,7 +20,7 @@ async function generate(name, template, logoPath) {
     showWorkload: true,
     issuedAt: new Date('2026-07-15'),
     certificateId: 'a1b2c3d4-e5f6-7890-abcd-ef1234567890',
-    appUrl: 'https://evoluigente.vercel.app',
+    appUrl: 'https://evoluigente.com.br',
   })
   const outPath = `scripts/${name}.pdf`
   writeFileSync(outPath, Buffer.from(doc.output('arraybuffer')))

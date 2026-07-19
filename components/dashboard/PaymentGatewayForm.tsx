@@ -5,20 +5,49 @@ import { useRouter } from 'next/navigation'
 import { useToast } from '@/components/ui/Toast'
 import type { GatewayType } from '@/lib/types'
 
-const GATEWAYS: { id: GatewayType; label: string; apiKeyHint: string; needsWebhookSecret: boolean }[] = [
-  { id: 'asaas', label: 'Asaas', apiKeyHint: '$aact_...', needsWebhookSecret: true },
-  { id: 'iugu', label: 'Iugu', apiKeyHint: 'Token de API da conta Iugu', needsWebhookSecret: false },
-  { id: 'pagarme', label: 'Pagar.me', apiKeyHint: 'sk_...', needsWebhookSecret: true },
+const GATEWAYS: {
+  id: GatewayType
+  label: string
+  apiKeyHint: string
+  needsWebhookSecret: boolean
+  iconLetter: string
+  iconColor: string
+}[] = [
+  { id: 'asaas', label: 'Asaas', apiKeyHint: '$aact_...', needsWebhookSecret: true, iconLetter: 'A', iconColor: '#00A868' },
+  { id: 'iugu', label: 'Iugu', apiKeyHint: 'Token de API da conta Iugu', needsWebhookSecret: false, iconLetter: 'I', iconColor: '#6D28D9' },
+  { id: 'pagarme', label: 'Pagar.me', apiKeyHint: 'sk_...', needsWebhookSecret: true, iconLetter: 'P', iconColor: '#059669' },
 ]
+
+const WEBHOOK_INSTRUCTIONS: Record<GatewayType, string> = {
+  asaas:
+    'No painel da Asaas, vá em Integrações → Webhooks → Nova configuração, cole a URL acima e defina o "Token de autenticação" com o mesmo valor do campo "Segredo do webhook" abaixo.',
+  iugu:
+    'No painel da Iugu, vá em Configurações → Integrações → Gatilhos, clique em "Adicionar gatilho" e cole a URL acima. Não é necessário configurar segredo — a Iugu não assina os webhooks.',
+  pagarme:
+    'No painel da Pagar.me, vá em Configurações → Webhooks → Adicionar webhook, cole a URL acima e defina a mesma chave no campo "Segredo do webhook" abaixo, usada para validar a assinatura.',
+}
+
+function GatewayIcon({ letter, color }: { letter: string; color: string }) {
+  return (
+    <span
+      className="inline-flex items-center justify-center w-5 h-5 rounded-md text-white text-[11px] font-bold flex-shrink-0"
+      style={{ backgroundColor: color }}
+    >
+      {letter}
+    </span>
+  )
+}
 
 export function PaymentGatewayForm({
   initialGateway,
   maskedApiKey,
   maskedWebhookSecret,
+  webhookUrl,
 }: {
   initialGateway: GatewayType
   maskedApiKey: string | null
   maskedWebhookSecret: string | null
+  webhookUrl: string
 }) {
   const router = useRouter()
   const toast = useToast()
@@ -66,15 +95,27 @@ export function PaymentGatewayForm({
             key={g.id}
             type="button"
             onClick={() => setGatewayType(g.id)}
-            className={`flex-1 text-sm font-medium px-3 py-2 rounded-lg border transition-colors ${
+            className={`flex-1 flex items-center justify-center gap-2 text-sm font-medium px-3 py-2 rounded-lg border transition-colors ${
               gatewayType === g.id
                 ? 'border-indigo-300 bg-indigo-50 text-indigo-700'
                 : 'border-gray-200 text-gray-600 hover:bg-gray-50'
             }`}
           >
+            <GatewayIcon letter={g.iconLetter} color={g.iconColor} />
             {g.label}
           </button>
         ))}
+      </div>
+
+      <div className="bg-gray-50 border border-gray-200 rounded-lg p-4">
+        <p className="text-sm font-medium text-gray-700 mb-1 flex items-center gap-2">
+          <GatewayIcon letter={gatewayInfo.iconLetter} color={gatewayInfo.iconColor} />
+          URL do webhook — {gatewayInfo.label}
+        </p>
+        <code className="block bg-white border border-gray-200 rounded-lg px-3 py-2 text-xs text-gray-700 break-all mt-2">
+          {webhookUrl}
+        </code>
+        <p className="text-xs text-gray-500 mt-2">{WEBHOOK_INSTRUCTIONS[gatewayType]}</p>
       </div>
 
       <div>
