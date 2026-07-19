@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import Image from 'next/image'
 import { useRouter } from 'next/navigation'
 import { useToast } from '@/components/ui/Toast'
 import type { GatewayType } from '@/lib/types'
@@ -10,12 +11,11 @@ const GATEWAYS: {
   label: string
   apiKeyHint: string
   needsWebhookSecret: boolean
-  iconLetter: string
-  iconColor: string
+  iconSrc: string
 }[] = [
-  { id: 'asaas', label: 'Asaas', apiKeyHint: '$aact_...', needsWebhookSecret: true, iconLetter: 'A', iconColor: '#00A868' },
-  { id: 'iugu', label: 'Iugu', apiKeyHint: 'Token de API da conta Iugu', needsWebhookSecret: false, iconLetter: 'I', iconColor: '#6D28D9' },
-  { id: 'pagarme', label: 'Pagar.me', apiKeyHint: 'sk_...', needsWebhookSecret: true, iconLetter: 'P', iconColor: '#059669' },
+  { id: 'asaas', label: 'Asaas', apiKeyHint: '$aact_...', needsWebhookSecret: true, iconSrc: '/gateways/asaas.png' },
+  { id: 'iugu', label: 'Iugu', apiKeyHint: 'Token de API da conta Iugu', needsWebhookSecret: false, iconSrc: '/gateways/iugu.png' },
+  { id: 'pagarme', label: 'Pagar.me', apiKeyHint: 'sk_...', needsWebhookSecret: true, iconSrc: '/gateways/pagarme.png' },
 ]
 
 const WEBHOOK_INSTRUCTIONS: Record<GatewayType, string> = {
@@ -27,13 +27,10 @@ const WEBHOOK_INSTRUCTIONS: Record<GatewayType, string> = {
     'No painel da Pagar.me, vá em Configurações → Webhooks → Adicionar webhook, cole a URL acima e defina a mesma chave no campo "Segredo do webhook" abaixo, usada para validar a assinatura.',
 }
 
-function GatewayIcon({ letter, color }: { letter: string; color: string }) {
+function GatewayIcon({ src, label }: { src: string; label: string }) {
   return (
-    <span
-      className="inline-flex items-center justify-center w-5 h-5 rounded-md text-white text-[11px] font-bold flex-shrink-0"
-      style={{ backgroundColor: color }}
-    >
-      {letter}
+    <span className="inline-flex items-center justify-center w-5 h-5 rounded-md overflow-hidden flex-shrink-0">
+      <Image src={src} alt={label} width={20} height={20} className="w-full h-full object-cover" />
     </span>
   )
 }
@@ -101,7 +98,7 @@ export function PaymentGatewayForm({
                 : 'border-gray-200 text-gray-600 hover:bg-gray-50'
             }`}
           >
-            <GatewayIcon letter={g.iconLetter} color={g.iconColor} />
+            <GatewayIcon src={g.iconSrc} label={g.label} />
             {g.label}
           </button>
         ))}
@@ -109,7 +106,7 @@ export function PaymentGatewayForm({
 
       <div className="bg-gray-50 border border-gray-200 rounded-lg p-4">
         <p className="text-sm font-medium text-gray-700 mb-1 flex items-center gap-2">
-          <GatewayIcon letter={gatewayInfo.iconLetter} color={gatewayInfo.iconColor} />
+          <GatewayIcon src={gatewayInfo.iconSrc} label={gatewayInfo.label} />
           URL do webhook — {gatewayInfo.label}
         </p>
         <code className="block bg-white border border-gray-200 rounded-lg px-3 py-2 text-xs text-gray-700 break-all mt-2">
