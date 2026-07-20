@@ -39,12 +39,19 @@ export async function PATCH(
   // Garante que a trilha pertence à empresa do gestor
   const { data: trail } = await admin
     .from('trails')
-    .select('id, company_id')
+    .select('id, company_id, status')
     .eq('id', id)
     .eq('company_id', caller.company_id)
     .single()
 
   if (!trail) return NextResponse.json({ error: 'Trilha não encontrada.' }, { status: 404 })
+
+  if (isPublicForSale && trail.status !== 'published') {
+    return NextResponse.json(
+      { error: 'Publique a trilha antes de colocá-la à venda na Evolui Store.' },
+      { status: 400 }
+    )
+  }
 
   const { error } = await admin
     .from('trails')

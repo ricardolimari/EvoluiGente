@@ -3,22 +3,26 @@
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { useToast } from '@/components/ui/Toast'
+import { slugify } from '@/lib/utils'
 
 export function EvoluiStoreCard({
   trailId,
   companySlug,
+  trailStatus,
   initialIsPublicForSale,
   initialPriceCents,
   initialSlug,
 }: {
   trailId: string
   companySlug: string
+  trailStatus: string
   initialIsPublicForSale: boolean
   initialPriceCents: number | null
   initialSlug: string | null
 }) {
   const router = useRouter()
   const toast = useToast()
+  const isPublished = trailStatus === 'published'
   const [isPublicForSale, setIsPublicForSale] = useState(initialIsPublicForSale)
   const [price, setPrice] = useState(initialPriceCents ? (initialPriceCents / 100).toFixed(2) : '')
   const [slug, setSlug] = useState(initialSlug ?? '')
@@ -65,9 +69,11 @@ export function EvoluiStoreCard({
         <button
           type="button"
           onClick={() => setIsPublicForSale((v) => !v)}
+          disabled={!isPublished}
+          title={!isPublished ? 'Publique a trilha para poder vendê-la na Evolui Store.' : undefined}
           className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors flex-shrink-0 ${
             isPublicForSale ? 'bg-indigo-600' : 'bg-gray-200'
-          }`}
+          } ${!isPublished ? 'opacity-40 cursor-not-allowed' : ''}`}
         >
           <span
             className={`inline-block h-4 w-4 transform rounded-full bg-white shadow transition-transform ${
@@ -76,6 +82,12 @@ export function EvoluiStoreCard({
           />
         </button>
       </div>
+
+      {!isPublished && (
+        <p className="text-xs text-amber-600 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2 mt-3">
+          ⚠ Publique a trilha para poder vendê-la na Evolui Store.
+        </p>
+      )}
 
       {isPublicForSale && (
         <div className="mt-4 space-y-3">
@@ -95,7 +107,7 @@ export function EvoluiStoreCard({
               <input
                 type="text"
                 value={slug}
-                onChange={(e) => setSlug(e.target.value)}
+                onChange={(e) => setSlug(slugify(e.target.value))}
                 placeholder="minha-trilha"
                 className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
               />

@@ -94,6 +94,7 @@ export default async function TrailDetailPage({
       <EvoluiStoreCard
         trailId={t.id}
         companySlug={company?.slug ?? ''}
+        trailStatus={t.status}
         initialIsPublicForSale={t.is_public_for_sale}
         initialPriceCents={t.price_cents}
         initialSlug={t.slug}
