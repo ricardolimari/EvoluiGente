@@ -27,14 +27,16 @@ export default async function AdminPage() {
     .select('id, name, slug, plan, max_users, active, created_at')
     .order('created_at', { ascending: false })
 
-  // Contagem de colaboradores por empresa
-  const { data: userCounts } = await admin
-    .from('users')
-    .select('company_id')
-    .eq('role', 'collaborator')
+  // Contagem de colaboradores por empresa — agregada via SQL (função
+  // collaborator_counts), em vez de trazer todos os colaboradores de
+  // todas as empresas pro servidor só para contar em JS.
+  const { data: counts } = await admin.rpc('collaborator_counts')
+  const countsByCompany = new Map(
+    ((counts ?? []) as { company_id: string; count: number }[]).map((c) => [c.company_id, Number(c.count)])
+  )
 
   function collaboratorCount(companyId: string) {
-    return (userCounts ?? []).filter((u) => u.company_id === companyId).length
+    return countsByCompany.get(companyId) ?? 0
   }
 
   const list = companies ?? []

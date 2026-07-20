@@ -10,14 +10,28 @@ function monthKey(isoDate: string) {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`
 }
 
+// Detalha só os últimos 12 meses — o total geral (abaixo) continua contando
+// todo o histórico, mas via COUNT em vez de trazer cada linha pro servidor.
+const DETAIL_WINDOW_MONTHS = 12
+
 export default async function FaturamentoExternoPage() {
   const admin = createAdminClient()
 
-  const { data: purchases } = await admin
-    .from('external_purchases')
-    .select('company_id, paid_at, companies(name)')
-    .eq('status', 'paid')
-    .order('paid_at', { ascending: false })
+  const windowStart = new Date()
+  windowStart.setMonth(windowStart.getMonth() - DETAIL_WINDOW_MONTHS)
+
+  const [{ data: purchases }, { count: totalGeral }] = await Promise.all([
+    admin
+      .from('external_purchases')
+      .select('company_id, paid_at, companies(name)')
+      .eq('status', 'paid')
+      .gte('paid_at', windowStart.toISOString())
+      .order('paid_at', { ascending: false }),
+    admin
+      .from('external_purchases')
+      .select('*', { count: 'exact', head: true })
+      .eq('status', 'paid'),
+  ])
 
   type Row = { company_id: string; paid_at: string; companies: { name: string } | null }
   const rows = (purchases ?? []) as unknown as Row[]
@@ -40,7 +54,6 @@ export default async function FaturamentoExternoPage() {
   }
 
   const list = Array.from(groups.values()).sort((a, b) => a.companyName.localeCompare(b.companyName))
-  const totalGeral = rows.length
 
   return (
     <div>
@@ -51,8 +64,12 @@ export default async function FaturamentoExternoPage() {
 
       <div className="mt-6 bg-white rounded-xl border border-gray-100 p-5">
         <p className="text-sm text-gray-500">Total de compras pagas (todo o período)</p>
-        <p className="text-3xl font-bold text-gray-900 mt-1">{totalGeral}</p>
+        <p className="text-3xl font-bold text-gray-900 mt-1">{totalGeral ?? 0}</p>
       </div>
+
+      <p className="text-xs text-gray-400 mt-4">
+        Detalhamento por empresa e mês abaixo mostra os últimos {DETAIL_WINDOW_MONTHS} meses.
+      </p>
 
       {list.length === 0 ? (
         <div className="bg-white rounded-xl border border-gray-100 p-12 text-center mt-6">
