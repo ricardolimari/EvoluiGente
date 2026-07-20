@@ -26,7 +26,7 @@ export async function POST(request: Request) {
 
   const { data: profile } = await supabase
     .from('users')
-    .select('role')
+    .select('role, company_id')
     .eq('id', user.id)
     .single()
 
@@ -75,11 +75,18 @@ export async function POST(request: Request) {
     const admin = createAdminClient()
     const { data: pill } = await admin
       .from('pills')
-      .select('type, content_text, content_url, title')
+      .select('type, content_text, content_url, title, modules!inner(trails!inner(company_id))')
       .eq('id', sourcePillId)
       .single()
 
-    if (!pill) {
+    // Garante que a pílula pertence à empresa do usuário — sem isso, um gestor
+    // poderia passar o ID de qualquer pílula (inclusive de outra empresa) e
+    // receber o conteúdo confidencial dela processado pela IA.
+    const pillCompanyId = (
+      pill as unknown as { modules: { trails: { company_id: string } } } | null
+    )?.modules?.trails?.company_id
+
+    if (!pill || pillCompanyId !== profile.company_id) {
       return NextResponse.json({ error: 'Pílula de origem não encontrada.' }, { status: 404 })
     }
 

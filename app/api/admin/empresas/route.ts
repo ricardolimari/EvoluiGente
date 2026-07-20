@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
 import { createAdminClient } from '@/lib/supabase/admin'
+import { isReservedSlug } from '@/lib/utils'
 
 const PLAN_LIMITS: Record<string, number> = {
   starter: 10,
@@ -50,8 +51,8 @@ export async function POST(request: Request) {
   let slug = toSlug(companyName)
   const { data: existing } = await admin
     .from('companies').select('slug').like('slug', `${slug}%`)
-  if (existing && existing.length > 0) {
-    slug = `${slug}-${existing.length + 1}`
+  if ((existing && existing.length > 0) || isReservedSlug(slug)) {
+    slug = `${slug}-${(existing?.length ?? 0) + 1}`
   }
 
   // 1) Cria a empresa

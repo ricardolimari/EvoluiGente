@@ -28,7 +28,7 @@ export async function POST(request: Request) {
   // Busca o perfil-alvo para validar a permissão
   const { data: target } = await admin
     .from('users')
-    .select('role, company_id')
+    .select('id, role, company_id')
     .eq('email', email)
     .single()
 
@@ -36,7 +36,14 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: 'Usuário não encontrado.' }, { status: 404 })
   }
 
-  // Super admin acessa qualquer usuário. Gestor só acessa colaboradores da própria empresa.
+  // Nenhum admin impersona outro admin — evita que uma conta admin comprometida
+  // assuma silenciosamente a identidade de outro administrador da plataforma.
+  if (target.role === 'admin') {
+    return NextResponse.json({ error: 'Não é possível impersonar outro administrador.' }, { status: 403 })
+  }
+
+  // Super admin acessa qualquer usuário (exceto outro admin, acima). Gestor só
+  // acessa colaboradores da própria empresa.
   const isAllowed =
     profile.role === 'admin' ||
     (profile.role === 'manager' && target.role === 'collaborator' && target.company_id === profile.company_id)
@@ -53,6 +60,13 @@ export async function POST(request: Request) {
   if (error || !data?.properties?.hashed_token) {
     return NextResponse.json({ error: error?.message ?? 'Erro ao gerar link.' }, { status: 500 })
   }
+
+  // Registra a impersonação para auditoria — quem, quem foi impersonado, quando.
+  await admin.from('impersonation_logs').insert({
+    actor_id: user.id,
+    target_id: target.id,
+    target_email: email,
+  })
 
   return NextResponse.json({ tokenHash: data.properties.hashed_token })
 }

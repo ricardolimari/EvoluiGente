@@ -18,3 +18,27 @@ export function slugify(text: string): string {
     .replace(/-+/g, '-')
     .replace(/^-|-$/g, '')
 }
+
+/**
+ * Slugs de empresa que colidiriam com rotas estáticas do app (ex: uma empresa
+ * "Dashboard Treinamentos" viraria /dashboard/cursos/x). O proxy.ts também usa
+ * essa mesma lista para nunca tratar esses prefixos como página pública de curso.
+ */
+export const RESERVED_COMPANY_SLUGS = new Set([
+  'admin',
+  'dashboard',
+  'login',
+  'register',
+  'cadastro',
+  'recuperar-senha',
+  'redefinir-senha',
+  'home',
+  'trilha',
+  'certificados',
+  'perfil',
+  'api',
+])
+
+export function isReservedSlug(slug: string): boolean {
+  return RESERVED_COMPANY_SLUGS.has(slug)
+}

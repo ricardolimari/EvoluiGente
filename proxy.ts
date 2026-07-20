@@ -1,5 +1,6 @@
 import { createServerClient, type CookieOptions } from '@supabase/ssr'
 import { NextResponse, type NextRequest } from 'next/server'
+import { RESERVED_COMPANY_SLUGS } from '@/lib/utils'
 
 export async function proxy(request: NextRequest) {
   let supabaseResponse = NextResponse.next({ request })
@@ -44,8 +45,13 @@ export async function proxy(request: NextRequest) {
     return supabaseResponse
   }
 
-  // Página pública de venda de curso da Evolui Store — acessível sem login
-  if (/^\/[^/]+\/cursos\/[^/]+$/.test(pathname)) {
+  // Página pública de venda de curso da Evolui Store — acessível sem login.
+  // Nunca trata como pública se o primeiro segmento for uma rota reservada do
+  // app (admin, dashboard, login...) — evita que uma futura rota protegida
+  // nesse formato perca proteção, e complementa o denylist de slugs em
+  // lib/utils.ts (RESERVED_COMPANY_SLUGS) que impede empresas de usar esses nomes.
+  const courseMatch = pathname.match(/^\/([^/]+)\/cursos\/[^/]+$/)
+  if (courseMatch && !RESERVED_COMPANY_SLUGS.has(courseMatch[1])) {
     return supabaseResponse
   }
 

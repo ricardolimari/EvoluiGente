@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server'
 import { createAdminClient } from '@/lib/supabase/admin'
+import { isReservedSlug } from '@/lib/utils'
 
 const PLAN_LIMITS: Record<string, number> = {
   starter: 10,
@@ -40,6 +41,10 @@ export async function POST(request: Request) {
   const base = slugify(companyName)
   let slug = base
   for (let i = 2; ; i++) {
+    if (isReservedSlug(slug)) {
+      slug = `${base}-${i}`
+      continue
+    }
     const { data: exists } = await admin
       .from('companies')
       .select('id')

@@ -1,3 +1,4 @@
+import { timingSafeEqual } from 'crypto'
 import type { PaymentGateway, CreateChargeParams, CreateChargeResult, WebhookSecrets, ResolvedWebhookEvent } from './types'
 
 const ASAAS_BASE_URL = 'https://api.asaas.com/v3'
@@ -77,7 +78,13 @@ export const asaasGateway: PaymentGateway = {
   ): Promise<ResolvedWebhookEvent | null> {
     // O Asaas envia de volta o token configurado no cadastro do webhook nesse header
     const token = headers.get('asaas-access-token')
-    if (!token || !secrets.webhookSecret || token !== secrets.webhookSecret) return null
+    if (!token || !secrets.webhookSecret) return null
+
+    const tokenBuf = Buffer.from(token)
+    const secretBuf = Buffer.from(secrets.webhookSecret)
+    if (tokenBuf.length !== secretBuf.length || !timingSafeEqual(tokenBuf, secretBuf)) {
+      return null
+    }
 
     const body = JSON.parse(rawBody) as { event?: string; payment?: { id?: string; externalReference?: string } }
     const transactionId = body.payment?.id

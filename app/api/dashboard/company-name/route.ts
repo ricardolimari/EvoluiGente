@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
 import { createAdminClient } from '@/lib/supabase/admin'
-import { slugify } from '@/lib/utils'
+import { slugify, isReservedSlug } from '@/lib/utils'
 
 export async function POST(request: Request) {
   const supabase = await createClient()
@@ -28,6 +28,10 @@ export async function POST(request: Request) {
   let slug = baseSlug
   let suffix = 2
   while (true) {
+    if (isReservedSlug(slug)) {
+      slug = `${baseSlug}-${suffix++}`
+      continue
+    }
     const { data: conflict } = await admin
       .from('companies')
       .select('id')
