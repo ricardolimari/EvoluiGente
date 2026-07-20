@@ -12,7 +12,7 @@ const csp = [
   "img-src 'self' data: blob: https://*.supabase.co",
   "media-src 'self' https://*.r2.cloudflarestorage.com",
   "frame-src 'self' blob: https://*.r2.cloudflarestorage.com",
-  "connect-src 'self' https://*.supabase.co blob:",
+  "connect-src 'self' https://*.supabase.co https://*.r2.cloudflarestorage.com blob:",
   "font-src 'self' data:",
   "object-src 'none'",
   "base-uri 'self'",
