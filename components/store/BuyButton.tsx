@@ -3,7 +3,7 @@
 import { useState } from 'react'
 import { Modal } from '@/components/ui/Modal'
 
-export function BuyButton({ slug }: { slug: string }) {
+export function BuyButton({ slug, label = 'Comprar acesso' }: { slug: string; label?: string }) {
   const [open, setOpen] = useState(false)
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
@@ -38,7 +38,7 @@ export function BuyButton({ slug }: { slug: string }) {
         onClick={() => setOpen(true)}
         className="bg-indigo-600 text-white font-semibold px-6 py-3 rounded-xl hover:bg-indigo-700 transition-colors whitespace-nowrap"
       >
-        Comprar acesso
+        {label}
       </button>
 
       <Modal open={open} maxWidth="max-w-sm">
