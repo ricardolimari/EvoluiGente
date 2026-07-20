@@ -5,6 +5,7 @@ import { getCurrentUser } from '@/lib/auth'
 import { CreateModuleButton } from '@/components/dashboard/CreateModuleButton'
 import { CreatePillButton } from '@/components/dashboard/CreatePillButton'
 import { PublishTrailButton } from '@/components/dashboard/PublishTrailButton'
+import { EditTrailButton } from '@/components/dashboard/EditTrailButton'
 import { DeleteTrailButton } from '@/components/dashboard/DeleteTrailButton'
 import { DeleteModuleButton } from '@/components/dashboard/DeleteModuleButton'
 import { EditModuleButton } from '@/components/dashboard/EditModuleButton'
@@ -84,6 +85,7 @@ export default async function TrailDetailPage({
           <p className="text-gray-500 mt-1">{t.description || 'Sem descrição'}</p>
         </div>
         <div className="flex items-center gap-1">
+          <EditTrailButton trailId={t.id} currentTitle={t.title} currentDescription={t.description} />
           <DeleteTrailButton trailId={t.id} trailTitle={t.title} />
           <PublishTrailButton trailId={t.id} status={t.status} totalPills={totalPills} emptyModules={emptyModules} />
         </div>
