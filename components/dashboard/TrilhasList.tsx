@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { formatDate } from '@/lib/utils'
@@ -19,6 +19,13 @@ export function TrilhasList({ initialTrails }: { initialTrails: Trail[] }) {
   const [trails, setTrails] = useState(initialTrails)
   const [dragId, setDragId] = useState<string | null>(null)
   const [saving, setSaving] = useState(false)
+
+  // initialTrails só muda de referência quando o servidor manda dados novos
+  // (ex: trilha criada + router.refresh()) — sem isso, o estado local ficava
+  // preso na lista do primeiro carregamento.
+  useEffect(() => {
+    setTrails(initialTrails)
+  }, [initialTrails])
 
   function handleDragStart(id: string) {
     setDragId(id)

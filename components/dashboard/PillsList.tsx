@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useToast } from '@/components/ui/Toast'
@@ -30,6 +30,13 @@ export function PillsList({
   const [pills, setPills] = useState(initialPills)
   const [dragId, setDragId] = useState<string | null>(null)
   const [saving, setSaving] = useState(false)
+
+  // initialPills só muda de referência quando o servidor manda dados novos
+  // (ex: pílula criada em outro componente + router.refresh()) — sem isso,
+  // o estado local ficava preso na lista do primeiro carregamento.
+  useEffect(() => {
+    setPills(initialPills)
+  }, [initialPills])
 
   function handleDragStart(id: string) {
     setDragId(id)
