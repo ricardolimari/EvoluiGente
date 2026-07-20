@@ -29,6 +29,14 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: 'Dados inválidos.' }, { status: 400 })
   }
 
+  // Só pílulas de vídeo ou PDF passam por upload — o "accept" do <input> no
+  // navegador é só uma dica visual, não impede uma chamada direta com outro
+  // content-type, então valida de novo aqui.
+  const isAllowedType = contentType.startsWith('video/') || contentType === 'application/pdf'
+  if (!isAllowedType) {
+    return NextResponse.json({ error: 'Tipo de arquivo não permitido.' }, { status: 400 })
+  }
+
   const safeName = fileName.replace(/[^a-zA-Z0-9.\-_]/g, '_')
   const key = `${profile.company_id}/${trailId}/${crypto.randomUUID()}-${safeName}`
 

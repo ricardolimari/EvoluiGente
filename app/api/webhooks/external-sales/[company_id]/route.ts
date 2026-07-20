@@ -4,6 +4,7 @@ import { decrypt } from '@/lib/crypto'
 import { getGateway } from '@/lib/gateways'
 import { sendEmail } from '@/lib/resend'
 import { externalPurchaseAccessEmail } from '@/lib/emailTemplates'
+import { isRateLimited } from '@/lib/rateLimit'
 import type { GatewayType } from '@/lib/types'
 
 export async function POST(
@@ -11,6 +12,13 @@ export async function POST(
   { params }: { params: Promise<{ company_id: string }> }
 ) {
   const { company_id } = await params
+
+  // Limite generoso (não deve bloquear retries legítimos do gateway,
+  // só conter um flood de requisições forjadas contra esse endpoint)
+  if (isRateLimited(`webhook:${company_id}`, 120, 60 * 1000)) {
+    return NextResponse.json({ ok: true })
+  }
+
   const rawBody = await request.text()
 
   const admin = createAdminClient()

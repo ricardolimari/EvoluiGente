@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { isReservedSlug } from '@/lib/utils'
+import { isRateLimited, getClientIp } from '@/lib/rateLimit'
 
 const PLAN_LIMITS: Record<string, number> = {
   starter: 10,
@@ -21,6 +22,11 @@ function slugify(text: string) {
 }
 
 export async function POST(request: Request) {
+  // Evita spam de cadastros de empresa a partir do mesmo IP
+  if (isRateLimited(`cadastro:ip:${getClientIp(request)}`, 5, 60 * 60 * 1000)) {
+    return NextResponse.json({ error: 'Muitas tentativas. Tente novamente mais tarde.' }, { status: 429 })
+  }
+
   const admin = createAdminClient()
 
   // 1) Valida entrada

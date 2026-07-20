@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { sendEmail } from '@/lib/resend'
 import { passwordResetEmail } from '@/lib/emailTemplates'
+import { isRateLimited, getClientIp } from '@/lib/rateLimit'
 
 export async function POST(request: Request) {
   const body = await request.json().catch(() => null)
@@ -9,6 +10,14 @@ export async function POST(request: Request) {
 
   if (!email) {
     return NextResponse.json({ error: 'Informe um e-mail.' }, { status: 400 })
+  }
+
+  // Evita spam de e-mails de recuperação para o mesmo endereço ou a partir do mesmo IP
+  if (
+    isRateLimited(`forgot-password:ip:${getClientIp(request)}`, 10, 10 * 60 * 1000) ||
+    isRateLimited(`forgot-password:email:${email}`, 3, 10 * 60 * 1000)
+  ) {
+    return NextResponse.json({ error: 'Muitas tentativas. Tente novamente mais tarde.' }, { status: 429 })
   }
 
   const admin = createAdminClient()
