@@ -7,6 +7,7 @@ import { slugify } from '@/lib/utils'
 
 export function EvoluiStoreCard({
   trailId,
+  trailTitle,
   companySlug,
   trailStatus,
   initialIsPublicForSale,
@@ -14,6 +15,7 @@ export function EvoluiStoreCard({
   initialSlug,
 }: {
   trailId: string
+  trailTitle: string
   companySlug: string
   trailStatus: string
   initialIsPublicForSale: boolean
@@ -28,6 +30,16 @@ export function EvoluiStoreCard({
   const [slug, setSlug] = useState(initialSlug ?? '')
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
+
+  function handleToggle() {
+    const next = !isPublicForSale
+    setIsPublicForSale(next)
+    // Pré-preenche o slug a partir do título só se ainda não houver um —
+    // preserva um slug já salvo/divulgado mesmo que o título mude depois.
+    if (next && !slug) {
+      setSlug(slugify(trailTitle))
+    }
+  }
 
   async function handleSave() {
     setLoading(true)
@@ -68,7 +80,7 @@ export function EvoluiStoreCard({
         </div>
         <button
           type="button"
-          onClick={() => setIsPublicForSale((v) => !v)}
+          onClick={handleToggle}
           disabled={!isPublished}
           title={!isPublished ? 'Publique a trilha para poder vendê-la na Evolui Store.' : undefined}
           className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors flex-shrink-0 ${
