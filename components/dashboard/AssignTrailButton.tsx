@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
+import { Modal } from '@/components/ui/Modal'
 
 type TrailOption = { id: string; title: string; status: string }
 type AssignedEnrollment = { id: string; trail_id: string; trail_title: string }
@@ -74,10 +75,8 @@ export function AssignTrailButton({
         Gerenciar trilhas
       </button>
 
-      {open && (
-        <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50 px-4">
-          <div className="bg-white rounded-2xl shadow-lg w-full max-w-md p-6">
-            <h2 className="text-lg font-semibold text-gray-900 mb-1">Trilhas</h2>
+      <Modal open={open} maxWidth="max-w-md">
+        <h2 className="text-lg font-semibold text-gray-900 mb-1">Trilhas</h2>
             <p className="text-sm text-gray-500 mb-5">
               <span className="font-medium">{collaboratorName}</span>
             </p>
@@ -145,9 +144,7 @@ export function AssignTrailButton({
                 Fechar
               </button>
             </div>
-          </div>
-        </div>
-      )}
+      </Modal>
     </>
   )
 }

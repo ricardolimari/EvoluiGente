@@ -96,7 +96,7 @@ export async function DELETE(
 
   if (error) {
     console.error('Erro ao excluir empresa:', error)
-    return NextResponse.json({ error: `Erro ao excluir empresa: ${error.message}` }, { status: 500 })
+    return NextResponse.json({ error: 'Erro ao excluir empresa.' }, { status: 500 })
   }
 
   return NextResponse.json({ ok: true })

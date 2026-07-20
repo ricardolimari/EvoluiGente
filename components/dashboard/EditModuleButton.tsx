@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
 import { useToast } from '@/components/ui/Toast'
+import { Modal } from '@/components/ui/Modal'
 
 export function EditModuleButton({
   moduleId,
@@ -59,10 +60,8 @@ export function EditModuleButton({
         ✏️
       </button>
 
-      {open && (
-        <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50 px-4">
-          <div className="bg-white rounded-2xl shadow-lg w-full max-w-md p-6">
-            <h2 className="text-lg font-semibold text-gray-900 mb-4">Editar módulo</h2>
+      <Modal open={open} maxWidth="max-w-md">
+        <h2 className="text-lg font-semibold text-gray-900 mb-4">Editar módulo</h2>
             <form onSubmit={handleSave} className="space-y-4">
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">
@@ -101,9 +100,7 @@ export function EditModuleButton({
                 </button>
               </div>
             </form>
-          </div>
-        </div>
-      )}
+      </Modal>
     </>
   )
 }

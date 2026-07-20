@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
+import { Modal } from '@/components/ui/Modal'
 
 const PLANS = [
   { key: 'starter', label: 'Starter — até 10 colaboradores' },
@@ -64,10 +65,8 @@ export function CreateCompanyButton() {
         + Nova empresa
       </button>
 
-      {open && (
-        <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50 px-4">
-          <div className="bg-white rounded-2xl shadow-lg w-full max-w-lg p-6 max-h-[90vh] overflow-y-auto">
-            <h2 className="text-lg font-semibold text-gray-900 mb-5">Nova empresa</h2>
+      <Modal open={open} maxWidth="max-w-lg" className="max-h-[90vh] overflow-y-auto">
+        <h2 className="text-lg font-semibold text-gray-900 mb-5">Nova empresa</h2>
 
             <form onSubmit={handleSubmit} className="space-y-4">
               <div>
@@ -156,9 +155,7 @@ export function CreateCompanyButton() {
                 </button>
               </div>
             </form>
-          </div>
-        </div>
-      )}
+      </Modal>
     </>
   )
 }

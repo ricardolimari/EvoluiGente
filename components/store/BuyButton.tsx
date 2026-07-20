@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import { Modal } from '@/components/ui/Modal'
 
 export function BuyButton({ slug }: { slug: string }) {
   const [open, setOpen] = useState(false)
@@ -40,10 +41,8 @@ export function BuyButton({ slug }: { slug: string }) {
         Comprar acesso
       </button>
 
-      {open && (
-        <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50 px-4">
-          <div className="bg-white rounded-2xl shadow-lg w-full max-w-sm p-6">
-            <h2 className="text-lg font-semibold text-gray-900 mb-1">Finalizar compra</h2>
+      <Modal open={open} maxWidth="max-w-sm">
+        <h2 className="text-lg font-semibold text-gray-900 mb-1">Finalizar compra</h2>
             <p className="text-sm text-gray-500 mb-5">
               Você será redirecionado para a página de pagamento.
             </p>
@@ -108,9 +107,7 @@ export function BuyButton({ slug }: { slug: string }) {
                 </button>
               </div>
             </form>
-          </div>
-        </div>
-      )}
+      </Modal>
     </>
   )
 }

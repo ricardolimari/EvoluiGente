@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
+import { Modal } from '@/components/ui/Modal'
 
 export function DeleteCollaboratorButton({
   collaboratorId,
@@ -39,10 +40,8 @@ export function DeleteCollaboratorButton({
         Excluir
       </button>
 
-      {open && (
-        <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50 px-4">
-          <div className="bg-white rounded-2xl shadow-lg w-full max-w-sm p-6">
-            <h2 className="text-lg font-semibold text-gray-900 mb-1">Excluir colaborador</h2>
+      <Modal open={open} maxWidth="max-w-sm">
+        <h2 className="text-lg font-semibold text-gray-900 mb-1">Excluir colaborador</h2>
             <p className="text-sm text-gray-500 mt-2">
               Tem certeza que deseja excluir{' '}
               <span className="font-medium text-gray-800">{collaboratorName}</span>?
@@ -74,9 +73,7 @@ export function DeleteCollaboratorButton({
                 {loading ? 'Excluindo...' : 'Excluir'}
               </button>
             </div>
-          </div>
-        </div>
-      )}
+      </Modal>
     </>
   )
 }

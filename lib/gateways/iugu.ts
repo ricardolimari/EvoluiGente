@@ -1,11 +1,7 @@
 import type { PaymentGateway, CreateChargeParams, CreateChargeResult, WebhookSecrets, ResolvedWebhookEvent } from './types'
+import { basicAuthHeader } from './http'
 
 const IUGU_BASE_URL = 'https://api.iugu.com/v1'
-
-function basicAuthHeader(apiToken: string): string {
-  // A Iugu autentica via HTTP Basic Auth: API Token como usuário, senha vazia
-  return `Basic ${Buffer.from(`${apiToken}:`).toString('base64')}`
-}
 
 type IuguCustomVariable = { name: string; value: string }
 type IuguInvoice = {

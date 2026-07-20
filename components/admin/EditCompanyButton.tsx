@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
+import { Modal } from '@/components/ui/Modal'
 
 const PLANS = [
   { key: 'starter', label: 'Starter', defaultMax: 10 },
@@ -68,10 +69,8 @@ export function EditCompanyButton({
         Editar
       </button>
 
-      {open && (
-        <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50 px-4">
-          <div className="bg-white rounded-2xl shadow-lg w-full max-w-sm p-6">
-            <h2 className="text-lg font-semibold text-gray-900 mb-1">Editar empresa</h2>
+      <Modal open={open} maxWidth="max-w-sm">
+        <h2 className="text-lg font-semibold text-gray-900 mb-1">Editar empresa</h2>
             <p className="text-sm text-gray-500 mb-5">{company.name}</p>
 
             <form onSubmit={handleSubmit} className="space-y-4">
@@ -136,9 +135,7 @@ export function EditCompanyButton({
                 </button>
               </div>
             </form>
-          </div>
-        </div>
-      )}
+      </Modal>
     </>
   )
 }

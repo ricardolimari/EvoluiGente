@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
 import { useToast } from '@/components/ui/Toast'
+import { Modal } from '@/components/ui/Modal'
 
 type PillType = 'text' | 'video' | 'quiz' | 'pdf'
 
@@ -141,10 +142,8 @@ export function CreatePillButton({
         + Pílula
       </button>
 
-      {open && (
-        <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50 px-4">
-          <div className="bg-white rounded-2xl shadow-lg w-full max-w-lg p-6">
-            <h2 className="text-lg font-semibold text-gray-900 mb-4">Nova Pílula</h2>
+      <Modal open={open} maxWidth="max-w-lg">
+        <h2 className="text-lg font-semibold text-gray-900 mb-4">Nova Pílula</h2>
 
             {/* Seletor de tipo */}
             <div className="flex gap-2 mb-4">
@@ -285,9 +284,7 @@ export function CreatePillButton({
                 </button>
               </div>
             </form>
-          </div>
-        </div>
-      )}
+      </Modal>
     </>
   )
 }

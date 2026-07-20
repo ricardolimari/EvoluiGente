@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 import { useToast } from '@/components/ui/Toast'
+import { Modal } from '@/components/ui/Modal'
 
 export function SuggestionButton() {
   const toast = useToast()
@@ -43,10 +44,8 @@ export function SuggestionButton() {
         💡 Sugerir melhoria
       </button>
 
-      {open && (
-        <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50 px-4">
-          <div className="bg-white rounded-2xl shadow-lg w-full max-w-md p-6">
-            <h2 className="text-lg font-semibold text-gray-900 mb-1">Sugestão de melhoria</h2>
+      <Modal open={open} maxWidth="max-w-md">
+        <h2 className="text-lg font-semibold text-gray-900 mb-1">Sugestão de melhoria</h2>
             <p className="text-sm text-gray-500 mb-4">
               Conte pra gente o que podemos melhorar na plataforma.
             </p>
@@ -87,9 +86,7 @@ export function SuggestionButton() {
                 </button>
               </div>
             </form>
-          </div>
-        </div>
-      )}
+      </Modal>
     </>
   )
 }

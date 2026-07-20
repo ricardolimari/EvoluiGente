@@ -1,12 +1,8 @@
 import { createHmac, timingSafeEqual } from 'crypto'
 import type { PaymentGateway, CreateChargeParams, CreateChargeResult, WebhookSecrets, ResolvedWebhookEvent } from './types'
+import { basicAuthHeader } from './http'
 
 const PAGARME_BASE_URL = 'https://api.pagar.me/core/v5'
-
-function basicAuthHeader(secretKey: string): string {
-  // A Pagar.me autentica via HTTP Basic Auth: Secret Key como usuário, senha vazia
-  return `Basic ${Buffer.from(`${secretKey}:`).toString('base64')}`
-}
 
 type PagarmePaymentLink = { id: string; url: string }
 

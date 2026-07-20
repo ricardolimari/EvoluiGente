@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
+import { Modal } from '@/components/ui/Modal'
 
 export function InviteCollaboratorButton({
   atLimit = false,
@@ -59,9 +60,7 @@ export function InviteCollaboratorButton({
         + Cadastrar Colaborador
       </button>
 
-      {open && (
-        <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50 px-4">
-          <div className="bg-white rounded-2xl shadow-lg w-full max-w-md p-6">
+      <Modal open={open} maxWidth="max-w-md">
             {success ? (
               <div className="text-center py-4">
                 <div className="text-3xl mb-2">✅</div>
@@ -127,9 +126,7 @@ export function InviteCollaboratorButton({
                 </form>
               </>
             )}
-          </div>
-        </div>
-      )}
+      </Modal>
     </>
   )
 }
