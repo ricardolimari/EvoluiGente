@@ -244,14 +244,14 @@ export function BrandConfigForm({
 
         <div>
           <label className="block text-sm font-medium text-gray-700 mb-2">Modelo do certificado</label>
-          <div className="grid grid-cols-3 gap-2">
+          <div className="flex flex-wrap gap-2">
             {CERTIFICATE_TEMPLATES.map((t) => (
               <button
                 key={t.id}
                 type="button"
                 onClick={() => handleSelectTemplate(t.id)}
                 title={t.description}
-                className={`text-left px-3 py-2.5 rounded-lg border text-sm font-medium transition-colors ${
+                className={`text-center px-3 py-2.5 rounded-lg border text-sm font-medium transition-colors ${
                   template === t.id
                     ? 'border-indigo-300 bg-indigo-50 text-indigo-700'
                     : 'border-gray-200 text-gray-600 hover:bg-gray-50'
