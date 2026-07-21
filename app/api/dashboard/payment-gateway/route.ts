@@ -4,7 +4,7 @@ import { createAdminClient } from '@/lib/supabase/admin'
 import { encrypt } from '@/lib/crypto'
 import type { GatewayType } from '@/lib/types'
 
-const VALID_GATEWAYS: GatewayType[] = ['asaas', 'iugu', 'pagarme']
+const VALID_GATEWAYS: GatewayType[] = ['asaas', 'iugu', 'pagarme', 'stripe']
 
 export async function POST(request: Request) {
   const supabase = await createClient()
@@ -32,7 +32,7 @@ export async function POST(request: Request) {
   }
 
   // A Iugu não usa segredo de webhook — a autenticidade é confirmada re-consultando a API dela
-  const needsWebhookSecret = gatewayType === 'asaas' || gatewayType === 'pagarme'
+  const needsWebhookSecret = gatewayType === 'asaas' || gatewayType === 'pagarme' || gatewayType === 'stripe'
 
   const admin = createAdminClient()
 

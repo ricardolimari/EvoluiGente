@@ -1,5 +1,5 @@
 export type UserRole = 'admin' | 'manager' | 'collaborator' | 'external'
-export type GatewayType = 'asaas' | 'iugu' | 'pagarme'
+export type GatewayType = 'asaas' | 'iugu' | 'pagarme' | 'stripe'
 export type PurchaseStatus = 'pending' | 'paid' | 'refunded'
 export type TrailStatus = 'draft' | 'published' | 'archived'
 export type PillType = 'video' | 'text' | 'quiz' | 'pdf'

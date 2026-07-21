@@ -25,7 +25,7 @@ export async function POST(
 
   const { data: trail } = await admin
     .from('trails')
-    .select('id, title, price_cents, company_id')
+    .select('id, title, price_cents, company_id, companies(slug)')
     .eq('slug', slug)
     .eq('is_public_for_sale', true)
     .eq('status', 'published')
@@ -34,6 +34,8 @@ export async function POST(
   if (!trail || !trail.price_cents) {
     return NextResponse.json({ error: 'Curso não encontrado ou indisponível para compra.' }, { status: 404 })
   }
+
+  const companySlug = (trail as unknown as { companies: { slug: string } | null }).companies?.slug
 
   const { data: gatewayConfig } = await admin
     .from('company_payment_gateways')
@@ -57,6 +59,11 @@ export async function POST(
     // compra sem precisar criar conta/registro antes do pagamento ser confirmado
     const externalReference = `${trail.id}::${email}::${encodeURIComponent(name)}`
 
+    // Só a Stripe usa isso (exige URL de retorno na criação da cobrança) —
+    // manda o comprador de volta pra própria página do curso.
+    const appUrl = process.env.NEXT_PUBLIC_APP_URL ?? 'https://evoluigente.com.br'
+    const successUrl = companySlug ? `${appUrl}/${companySlug}/cursos/${slug}` : undefined
+
     const { paymentUrl } = await gateway.createCharge({
       credentials,
       amountCents: trail.price_cents,
@@ -65,6 +72,7 @@ export async function POST(
       customerEmail: email,
       customerDocument: document,
       externalReference,
+      successUrl,
     })
 
     return NextResponse.json({ paymentUrl })

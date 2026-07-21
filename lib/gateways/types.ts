@@ -13,6 +13,8 @@ export interface CreateChargeParams {
   customerDocument: string
   /** Usado para correlacionar o webhook de volta com a compra (trailId + email, etc). */
   externalReference: string
+  /** Para onde o comprador volta após pagar — só a Stripe exige isso na criação da cobrança. */
+  successUrl?: string
 }
 
 export interface CreateChargeResult {

@@ -1,7 +1,6 @@
 'use client'
 
 import { useState } from 'react'
-import Image from 'next/image'
 import { useRouter } from 'next/navigation'
 import { useToast } from '@/components/ui/Toast'
 import type { GatewayType } from '@/lib/types'
@@ -16,6 +15,7 @@ const GATEWAYS: {
   { id: 'asaas', label: 'Asaas', apiKeyHint: '$aact_...', needsWebhookSecret: true, iconSrc: '/gateways/asaas.png' },
   { id: 'iugu', label: 'Iugu', apiKeyHint: 'Token de API da conta Iugu', needsWebhookSecret: false, iconSrc: '/gateways/iugu.png' },
   { id: 'pagarme', label: 'Pagar.me', apiKeyHint: 'sk_...', needsWebhookSecret: true, iconSrc: '/gateways/pagarme.png' },
+  { id: 'stripe', label: 'Stripe', apiKeyHint: 'sk_live_... ou sk_test_...', needsWebhookSecret: true, iconSrc: '/gateways/stripe.svg' },
 ]
 
 const WEBHOOK_INSTRUCTIONS: Record<GatewayType, string> = {
@@ -25,12 +25,15 @@ const WEBHOOK_INSTRUCTIONS: Record<GatewayType, string> = {
     'No painel da Iugu, vá em Configurações → Integrações → Gatilhos, clique em "Adicionar gatilho" e cole a URL acima. Não é necessário configurar segredo — a Iugu não assina os webhooks.',
   pagarme:
     'No painel da Pagar.me, vá em Configurações → Webhooks → Adicionar webhook, cole a URL acima e defina a mesma chave no campo "Segredo do webhook" abaixo, usada para validar a assinatura.',
+  stripe:
+    'No painel da Stripe, vá em Desenvolvedores → Webhooks → Adicionar endpoint, cole a URL acima, selecione os eventos "checkout.session.completed" e "checkout.session.async_payment_succeeded", e copie o "Signing secret" gerado para o campo "Segredo do webhook" abaixo.',
 }
 
 function GatewayIcon({ src, label }: { src: string; label: string }) {
   return (
     <span className="inline-flex items-center justify-center w-5 h-5 rounded-md overflow-hidden flex-shrink-0">
-      <Image src={src} alt={label} width={20} height={20} className="w-full h-full object-cover" />
+      {/* eslint-disable-next-line @next/next/no-img-element -- ícones locais pequenos; next/image bloqueia SVG por padrão */}
+      <img src={src} alt={label} width={20} height={20} className="w-full h-full object-cover" />
     </span>
   )
 }
@@ -133,6 +136,7 @@ export function PaymentGatewayForm({
           {gatewayType === 'asaas' && 'Encontre em: Asaas → Integrações → Chave de API.'}
           {gatewayType === 'iugu' && 'Encontre em: Iugu → Configurações → API e Chaves.'}
           {gatewayType === 'pagarme' && 'Encontre em: Pagar.me → Configurações → Chaves de API (use a Secret Key).'}
+          {gatewayType === 'stripe' && 'Encontre em: Stripe → Desenvolvedores → Chaves de API (use a Secret key).'}
         </p>
       </div>
 
@@ -158,6 +162,8 @@ export function PaymentGatewayForm({
               'Invente um token e cadastre o mesmo valor no webhook do Asaas, em "Token de autenticação".'}
             {gatewayType === 'pagarme' &&
               'Invente um segredo e cadastre o mesmo valor ao criar o webhook na Pagar.me — ele assina os eventos com esse segredo.'}
+            {gatewayType === 'stripe' &&
+              'Não invente esse aqui — copie o "Signing secret" que a própria Stripe gera ao criar o endpoint de webhook (começa com "whsec_").'}
           </p>
         </div>
       )}

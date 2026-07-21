@@ -43,7 +43,7 @@ export default async function PagamentosPage() {
     <div className="max-w-2xl">
       <h1 className="text-2xl font-bold text-gray-900">Pagamentos — Evolui Store</h1>
       <p className="text-gray-500 mt-1">
-        Configure sua própria conta Asaas, Iugu ou Pagar.me para vender trilhas ao público. O dinheiro cai
+        Configure sua própria conta Asaas, Iugu, Pagar.me ou Stripe para vender trilhas ao público. O dinheiro cai
         direto na sua conta — o EvoluiGente nunca intermedia o pagamento.
       </p>
 
