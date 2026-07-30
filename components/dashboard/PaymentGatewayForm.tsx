@@ -15,7 +15,7 @@ const GATEWAYS: {
   { id: 'asaas', label: 'Asaas', apiKeyHint: '$aact_...', needsWebhookSecret: true, iconSrc: '/gateways/asaas.png' },
   { id: 'iugu', label: 'Iugu', apiKeyHint: 'Token de API da conta Iugu', needsWebhookSecret: false, iconSrc: '/gateways/iugu.png' },
   { id: 'pagarme', label: 'Pagar.me', apiKeyHint: 'sk_...', needsWebhookSecret: true, iconSrc: '/gateways/pagarme.png' },
-  { id: 'stripe', label: 'Stripe', apiKeyHint: 'sk_live_... ou sk_test_...', needsWebhookSecret: true, iconSrc: '/gateways/stripe.svg' },
+  { id: 'stripe', label: 'Stripe', apiKeyHint: 'sk_live_... ou sk_test_...', needsWebhookSecret: true, iconSrc: '/gateways/stripe.png' },
 ]
 
 const WEBHOOK_INSTRUCTIONS: Record<GatewayType, string> = {
