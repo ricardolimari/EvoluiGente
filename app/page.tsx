@@ -125,7 +125,7 @@ export default async function Home() {
             {[
               {
                 name: 'Starter',
-                price: 'R$ 98',
+                price: 'R$ 97',
                 users: 'Até 10 colaboradores',
                 highlight: false,
                 features: ['Trilhas ilimitadas', 'Vídeo, quiz e PDF', 'Certificados automáticos', 'Relatórios básicos'],
